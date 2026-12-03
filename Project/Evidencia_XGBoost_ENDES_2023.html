@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidencia del notebook · ENDES 2023</title>
+<style>
+*{box-sizing:border-box}body{background:#f1f5f9;color:#172334;font:16px system-ui;margin:0;padding:26px}
+main{max-width:1120px;margin:auto;background:white;border:1px solid #d8e1eb;border-radius:16px;padding:26px 30px}
+h1{font-size:32px;margin:0 0 6px;line-height:1.1}p{margin:0 0 13px;line-height:1.42}.sub{color:#486075;font-size:14px}
+pre{overflow:auto;padding:14px 0;margin:16px 0;background:#101b2b;color:#eef6ff;border-radius:10px;font:clamp(11px,1.35vw,15px)/1.52 ui-monospace,Menlo,monospace}
+pre div{padding:1px 14px;min-width:max-content}pre .number{display:inline-block;color:#a3b9d1;width:36px}pre .focus{background:#263a53;border-left:4px solid #ffc46b;padding-left:10px}
+.muted{color:#99b1ca}strong{color:#163e65}.test{background:#edf5fc;border-radius:8px;padding:10px 13px;margin:0}
+</style>
+</head>
+<body>
+<main>
+<h1>La edad al morir llega a XGBoost</h1>
+<p class="sub">ENDES 2023 · DL_Project_CMRR.ipynb · Celda «Imports &amp; Data Load» · Extracto con líneas originales de la celda</p>
+<pre><div><span class="number">23</span>df = pd.read_csv(&quot;Data/endes2023_final_cleaned_filtered.csv&quot;)</div>
+<div class="focus"><span class="number">24</span>df[&quot;child_age_months&quot;] = df[&quot;current_age_months&quot;].fillna(df[&quot;child_age_at_death&quot;])</div>
+<div><span class="number">25</span>drop_cols = [&quot;child_id&quot;,&quot;CASEID&quot;,&quot;HHID&quot;,&quot;current_age_months&quot;,&quot;child_age_at_death&quot;]</div>
+<div><span class="number">26</span>df = df.drop(columns=[c for c in drop_cols if c in df.columns])</div>
+<div class="muted">      …</div>
+<div><span class="number">33</span>df[&quot;y&quot;] = df[&quot;child_alive&quot;].map({&quot;yes&quot;:1, &quot;no&quot;:0})</div>
+<div class="focus"><span class="number">34</span>X = df.drop(columns=[&quot;child_alive&quot;,&quot;y&quot;])</div>
+<div><span class="number">35</span>y = df[&quot;y&quot;]</div></pre>
+<p><strong>Cómo entra al modelo.</strong> <code>fillna</code> copia la edad al morir a <code>child_age_months</code> cuando falta la edad actual. Después se eliminan las columnas de origen, pero <code>X</code> conserva la columna combinada.</p>
+<p class="test"><strong>Prueba auditada.</strong> Con la misma muestra de prueba, XGBoost detectó <b>75 de 94</b> fallecimientos con esa variable y <b>2 de 94</b> al retirarla.</p>
+</main>
+</body>
+</html>

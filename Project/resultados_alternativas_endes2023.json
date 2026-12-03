@@ -1,0 +1,428 @@
+{
+  "exploratory_reuses_original_test": true,
+  "eligible_births_matching_vaccination_modules": {
+    "REC43": 0,
+    "REC95": 0
+  },
+  "six_month_survivors_with_new_prior_sibling_death": 14,
+  "comparisons": {
+    "birth_all": {
+      "counts": {
+        "train": {
+          "births": 25650,
+          "deaths": 761
+        },
+        "validation": {
+          "births": 8552,
+          "deaths": 254
+        },
+        "test": {
+          "births": 8551,
+          "deaths": 254
+        }
+      },
+      "variants": {
+        "five_inputs": {
+          "XGBoost": {
+            "validation_average_precision": 0.08838454938988999,
+            "test_at_validation_f1": {
+              "average_precision": 0.08569615578773702,
+              "roc_auc": 0.6377112873545983,
+              "precision": 0.06529209621993128,
+              "sensitivity": 0.14960629921259844,
+              "specificity": 0.9344341328190913,
+              "true_negatives": 7753,
+              "false_positives": 544,
+              "false_negatives": 216,
+              "true_positives": 38
+            },
+            "test_at_validation_5pct_false_positive_target": {
+              "average_precision": 0.08569615578773702,
+              "roc_auc": 0.6377112873545983,
+              "precision": 0.07816091954022988,
+              "sensitivity": 0.13385826771653545,
+              "specificity": 0.951669278052308,
+              "true_negatives": 7896,
+              "false_positives": 401,
+              "false_negatives": 220,
+              "true_positives": 34
+            }
+          },
+          "Histogram gradient boosting": {
+            "validation_average_precision": 0.09185083180200306,
+            "test_at_validation_f1": {
+              "average_precision": 0.09414002734193612,
+              "roc_auc": 0.6600331777257504,
+              "precision": 0.06832298136645963,
+              "sensitivity": 0.25984251968503935,
+              "specificity": 0.8915270579727612,
+              "true_negatives": 7397,
+              "false_positives": 900,
+              "false_negatives": 188,
+              "true_positives": 66
+            },
+            "test_at_validation_5pct_false_positive_target": {
+              "average_precision": 0.09414002734193612,
+              "roc_auc": 0.6600331777257504,
+              "precision": 0.09743589743589744,
+              "sensitivity": 0.14960629921259844,
+              "specificity": 0.9575750271182355,
+              "true_negatives": 7945,
+              "false_positives": 352,
+              "false_negatives": 216,
+              "true_positives": 38
+            }
+          }
+        },
+        "maternal_history": {
+          "XGBoost": {
+            "validation_average_precision": 0.07844817949563135,
+            "test_at_validation_f1": {
+              "average_precision": 0.08467166892404766,
+              "roc_auc": 0.6522550129588629,
+              "precision": 0.07151095732410612,
+              "sensitivity": 0.2440944881889764,
+              "specificity": 0.902976979631192,
+              "true_negatives": 7492,
+              "false_positives": 805,
+              "false_negatives": 192,
+              "true_positives": 62
+            },
+            "test_at_validation_5pct_false_positive_target": {
+              "average_precision": 0.08467166892404766,
+              "roc_auc": 0.6522550129588629,
+              "precision": 0.08955223880597014,
+              "sensitivity": 0.14173228346456693,
+              "specificity": 0.9558876702422562,
+              "true_negatives": 7931,
+              "false_positives": 366,
+              "false_negatives": 218,
+              "true_positives": 36
+            }
+          },
+          "Histogram gradient boosting": {
+            "validation_average_precision": 0.09218434367321211,
+            "test_at_validation_f1": {
+              "average_precision": 0.08972009667406214,
+              "roc_auc": 0.6593052796808258,
+              "precision": 0.06941838649155722,
+              "sensitivity": 0.14566929133858267,
+              "specificity": 0.9402193563938773,
+              "true_negatives": 7801,
+              "false_positives": 496,
+              "false_negatives": 217,
+              "true_positives": 37
+            },
+            "test_at_validation_5pct_false_positive_target": {
+              "average_precision": 0.08972009667406214,
+              "roc_auc": 0.6593052796808258,
+              "precision": 0.082687338501292,
+              "sensitivity": 0.12598425196850394,
+              "specificity": 0.9572134506448113,
+              "true_negatives": 7942,
+              "false_positives": 355,
+              "false_negatives": 222,
+              "true_positives": 32
+            }
+          }
+        }
+      }
+    },
+    "birth_gestation_subset": {
+      "counts": {
+        "train": {
+          "births": 889,
+          "deaths": 20
+        },
+        "validation": {
+          "births": 310,
+          "deaths": 8
+        },
+        "test": {
+          "births": 295,
+          "deaths": 6
+        }
+      },
+      "variants": {
+        "five_inputs": {
+          "XGBoost": {
+            "validation_average_precision": 0.0208168315428522,
+            "test_at_validation_f1": {
+              "average_precision": 0.020205886491958557,
+              "roc_auc": 0.41810841983852365,
+              "precision": 0.01773049645390071,
+              "sensitivity": 0.8333333333333334,
+              "specificity": 0.04152249134948097,
+              "true_negatives": 12,
+              "false_positives": 277,
+              "false_negatives": 1,
+              "true_positives": 5
+            },
+            "test_at_validation_5pct_false_positive_target": {
+              "average_precision": 0.020205886491958557,
+              "roc_auc": 0.41810841983852365,
+              "precision": 0.0,
+              "sensitivity": 0.0,
+              "specificity": 0.9480968858131488,
+              "true_negatives": 274,
+              "false_positives": 15,
+              "false_negatives": 6,
+              "true_positives": 0
+            }
+          },
+          "Histogram gradient boosting": {
+            "validation_average_precision": 0.019201802364234345,
+            "test_at_validation_f1": {
+              "average_precision": 0.019749256427717285,
+              "roc_auc": 0.4235870818915801,
+              "precision": 0.021052631578947368,
+              "sensitivity": 1.0,
+              "specificity": 0.03460207612456748,
+              "true_negatives": 10,
+              "false_positives": 279,
+              "false_negatives": 0,
+              "true_positives": 6
+            },
+            "test_at_validation_5pct_false_positive_target": {
+              "average_precision": 0.019749256427717285,
+              "roc_auc": 0.4235870818915801,
+              "precision": 0.0,
+              "sensitivity": 0.0,
+              "specificity": 0.9653979238754326,
+              "true_negatives": 279,
+              "false_positives": 10,
+              "false_negatives": 6,
+              "true_positives": 0
+            }
+          }
+        },
+        "with_gestation": {
+          "XGBoost": {
+            "validation_average_precision": 0.02028686354924745,
+            "test_at_validation_f1": {
+              "average_precision": 0.02646608250122761,
+              "roc_auc": 0.5605536332179931,
+              "precision": 0.02109704641350211,
+              "sensitivity": 0.8333333333333334,
+              "specificity": 0.1972318339100346,
+              "true_negatives": 57,
+              "false_positives": 232,
+              "false_negatives": 1,
+              "true_positives": 5
+            },
+            "test_at_validation_5pct_false_positive_target": {
+              "average_precision": 0.02646608250122761,
+              "roc_auc": 0.5605536332179931,
+              "precision": 0.0,
+              "sensitivity": 0.0,
+              "specificity": 0.9204152249134948,
+              "true_negatives": 266,
+              "false_positives": 23,
+              "false_negatives": 6,
+              "true_positives": 0
+            }
+          },
+          "Histogram gradient boosting": {
+            "validation_average_precision": 0.01899861294337648,
+            "test_at_validation_f1": {
+              "average_precision": 0.03309323966657224,
+              "roc_auc": 0.5594002306805075,
+              "precision": 0.02054794520547945,
+              "sensitivity": 1.0,
+              "specificity": 0.010380622837370242,
+              "true_negatives": 3,
+              "false_positives": 286,
+              "false_negatives": 0,
+              "true_positives": 6
+            },
+            "test_at_validation_5pct_false_positive_target": {
+              "average_precision": 0.03309323966657224,
+              "roc_auc": 0.5594002306805075,
+              "precision": 0.07142857142857142,
+              "sensitivity": 0.16666666666666666,
+              "specificity": 0.9550173010380623,
+              "true_negatives": 276,
+              "false_positives": 13,
+              "false_negatives": 5,
+              "true_positives": 1
+            }
+          }
+        }
+      }
+    },
+    "six_month_survivors": {
+      "counts": {
+        "train": {
+          "births": 25132,
+          "deaths": 243
+        },
+        "validation": {
+          "births": 8361,
+          "deaths": 63
+        },
+        "test": {
+          "births": 8368,
+          "deaths": 71
+        }
+      },
+      "variants": {
+        "five_inputs": {
+          "XGBoost": {
+            "validation_average_precision": 0.02557370095808438,
+            "test_at_validation_f1": {
+              "average_precision": 0.011145699323807132,
+              "roc_auc": 0.5422008973207693,
+              "precision": 0.02040816326530612,
+              "sensitivity": 0.014084507042253521,
+              "specificity": 0.9942147764252139,
+              "true_negatives": 8249,
+              "false_positives": 48,
+              "false_negatives": 70,
+              "true_positives": 1
+            },
+            "test_at_validation_5pct_false_positive_target": {
+              "average_precision": 0.011145699323807132,
+              "roc_auc": 0.5422008973207693,
+              "precision": 0.011389521640091117,
+              "sensitivity": 0.07042253521126761,
+              "specificity": 0.9476919368446426,
+              "true_negatives": 7863,
+              "false_positives": 434,
+              "false_negatives": 66,
+              "true_positives": 5
+            }
+          },
+          "Histogram gradient boosting": {
+            "validation_average_precision": 0.029396803881569216,
+            "test_at_validation_f1": {
+              "average_precision": 0.013380603239880079,
+              "roc_auc": 0.5729781848861034,
+              "precision": 0.05555555555555555,
+              "sensitivity": 0.014084507042253521,
+              "specificity": 0.9979510666505966,
+              "true_negatives": 8280,
+              "false_positives": 17,
+              "false_negatives": 70,
+              "true_positives": 1
+            },
+            "test_at_validation_5pct_false_positive_target": {
+              "average_precision": 0.013380603239880079,
+              "roc_auc": 0.5729781848861034,
+              "precision": 0.013774104683195593,
+              "sensitivity": 0.07042253521126761,
+              "specificity": 0.9568518741713873,
+              "true_negatives": 7939,
+              "false_positives": 358,
+              "false_negatives": 66,
+              "true_positives": 5
+            }
+          }
+        },
+        "maternal_history_at_birth": {
+          "XGBoost": {
+            "validation_average_precision": 0.019133839255574242,
+            "test_at_validation_f1": {
+              "average_precision": 0.009807404668265936,
+              "roc_auc": 0.5438025283192466,
+              "precision": 0.0,
+              "sensitivity": 0.0,
+              "specificity": 0.9904784861998313,
+              "true_negatives": 8218,
+              "false_positives": 79,
+              "false_negatives": 71,
+              "true_positives": 0
+            },
+            "test_at_validation_5pct_false_positive_target": {
+              "average_precision": 0.009807404668265936,
+              "roc_auc": 0.5438025283192466,
+              "precision": 0.0125,
+              "sensitivity": 0.07042253521126761,
+              "specificity": 0.9523924309991563,
+              "true_negatives": 7902,
+              "false_positives": 395,
+              "false_negatives": 66,
+              "true_positives": 5
+            }
+          },
+          "Histogram gradient boosting": {
+            "validation_average_precision": 0.021870731493817783,
+            "test_at_validation_f1": {
+              "average_precision": 0.01096772642447706,
+              "roc_auc": 0.5568328616995453,
+              "precision": 0.013888888888888888,
+              "sensitivity": 0.028169014084507043,
+              "specificity": 0.9828853802579246,
+              "true_negatives": 8155,
+              "false_positives": 142,
+              "false_negatives": 69,
+              "true_positives": 2
+            },
+            "test_at_validation_5pct_false_positive_target": {
+              "average_precision": 0.01096772642447706,
+              "roc_auc": 0.5568328616995453,
+              "precision": 0.010362694300518135,
+              "sensitivity": 0.056338028169014086,
+              "specificity": 0.9539592623839942,
+              "true_negatives": 7915,
+              "false_positives": 382,
+              "false_negatives": 67,
+              "true_positives": 4
+            }
+          }
+        },
+        "maternal_history_at_six_months": {
+          "XGBoost": {
+            "validation_average_precision": 0.01779404340663672,
+            "test_at_validation_f1": {
+              "average_precision": 0.010111803101269135,
+              "roc_auc": 0.5521289724607741,
+              "precision": 0.0,
+              "sensitivity": 0.0,
+              "specificity": 0.9913221646378209,
+              "true_negatives": 8225,
+              "false_positives": 72,
+              "false_negatives": 71,
+              "true_positives": 0
+            },
+            "test_at_validation_5pct_false_positive_target": {
+              "average_precision": 0.010111803101269135,
+              "roc_auc": 0.5521289724607741,
+              "precision": 0.010101010101010102,
+              "sensitivity": 0.056338028169014086,
+              "specificity": 0.9527540074725804,
+              "true_negatives": 7905,
+              "false_positives": 392,
+              "false_negatives": 67,
+              "true_positives": 4
+            }
+          },
+          "Histogram gradient boosting": {
+            "validation_average_precision": 0.021170926998159943,
+            "test_at_validation_f1": {
+              "average_precision": 0.011433104417348995,
+              "roc_auc": 0.5661650995523582,
+              "precision": 0.014084507042253521,
+              "sensitivity": 0.014084507042253521,
+              "specificity": 0.9915632156201036,
+              "true_negatives": 8227,
+              "false_positives": 70,
+              "false_negatives": 70,
+              "true_positives": 1
+            },
+            "test_at_validation_5pct_false_positive_target": {
+              "average_precision": 0.011433104417348995,
+              "roc_auc": 0.5661650995523582,
+              "precision": 0.013192612137203167,
+              "sensitivity": 0.07042253521126761,
+              "specificity": 0.9549234663131252,
+              "true_negatives": 7923,
+              "false_positives": 374,
+              "false_negatives": 66,
+              "true_positives": 5
+            }
+          }
+        }
+      }
+    }
+  }
+}

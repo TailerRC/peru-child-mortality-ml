@@ -1,0 +1,422 @@
+{
+  "n_bootstrap": 1000,
+  "bootstrap_ci95_ext2025": {
+    "Logistic regression": {
+      "roc_auc": {
+        "ci95_low": 0.5660122816295529,
+        "ci95_high": 0.6318529710807848
+      },
+      "w_roc_auc": {
+        "ci95_low": 0.55750743450348,
+        "ci95_high": 0.7175455571141585
+      },
+      "ap": {
+        "ci95_low": 0.030798317125440483,
+        "ci95_high": 0.06245883724329808
+      },
+      "top10_sens": {
+        "ci95_low": 0.16358159531165062,
+        "ci95_high": 0.26068245242620347
+      },
+      "delta_auc_vs_cnn1d": {
+        "mean": 0.02919417752771276,
+        "ci95_low": 0.0030242861505688757,
+        "ci95_high": 0.05564711441812238,
+        "p_value": 0.04
+      }
+    },
+    "Random forest": {
+      "roc_auc": {
+        "ci95_low": 0.5797402892028728,
+        "ci95_high": 0.6397466900016536
+      },
+      "w_roc_auc": {
+        "ci95_low": 0.5986848762095095,
+        "ci95_high": 0.7114510751724455
+      },
+      "ap": {
+        "ci95_low": 0.029640156603442748,
+        "ci95_high": 0.056227871104754704
+      },
+      "top10_sens": {
+        "ci95_low": 0.16935835471371716,
+        "ci95_high": 0.26024599627009265
+      },
+      "delta_auc_vs_cnn1d": {
+        "mean": 0.03992732756841293,
+        "ci95_low": 0.010459433925426219,
+        "ci95_high": 0.06906711728082514,
+        "p_value": 0.006
+      }
+    },
+    "Histogram gradient boosting": {
+      "roc_auc": {
+        "ci95_low": 0.5910813491581045,
+        "ci95_high": 0.6509833253297944
+      },
+      "w_roc_auc": {
+        "ci95_low": 0.6131598876061498,
+        "ci95_high": 0.7301818894371414
+      },
+      "ap": {
+        "ci95_low": 0.029608447120297948,
+        "ci95_high": 0.05531880354535519
+      },
+      "top10_sens": {
+        "ci95_low": 0.18843853491375454,
+        "ci95_high": 0.2791924560310665
+      },
+      "delta_auc_vs_cnn1d": {
+        "mean": 0.05070183779911414,
+        "ci95_low": 0.022873137089618478,
+        "ci95_high": 0.07903494725470672,
+        "p_value": 0.002
+      }
+    },
+    "XGBoost": {
+      "roc_auc": {
+        "ci95_low": 0.5819940294001338,
+        "ci95_high": 0.6448063503333887
+      },
+      "w_roc_auc": {
+        "ci95_low": 0.6009974773251543,
+        "ci95_high": 0.7226354486081393
+      },
+      "ap": {
+        "ci95_low": 0.029920575847649292,
+        "ci95_high": 0.056010797456844605
+      },
+      "top10_sens": {
+        "ci95_low": 0.1786247653183137,
+        "ci95_high": 0.270481829318089
+      },
+      "delta_auc_vs_cnn1d": {
+        "mean": 0.042555523734028586,
+        "ci95_low": 0.015062517496041457,
+        "ci95_high": 0.07134520141029055,
+        "p_value": 0.006
+      }
+    },
+    "MLP": {
+      "roc_auc": {
+        "ci95_low": 0.5536154943956461,
+        "ci95_high": 0.6198810660397398
+      },
+      "w_roc_auc": {
+        "ci95_low": 0.552435693966821,
+        "ci95_high": 0.7166137091504841
+      },
+      "ap": {
+        "ci95_low": 0.028805723245929126,
+        "ci95_high": 0.06006015532577953
+      },
+      "top10_sens": {
+        "ci95_low": 0.14471789749242217,
+        "ci95_high": 0.23601784876029527
+      },
+      "delta_auc_vs_cnn1d": {
+        "mean": 0.017397794453355826,
+        "ci95_low": -0.01054758099602732,
+        "ci95_high": 0.04753871684481625,
+        "p_value": 0.266
+      }
+    },
+    "CNN1D": {
+      "roc_auc": {
+        "ci95_low": 0.539628336016374,
+        "ci95_high": 0.6010203926375419
+      },
+      "w_roc_auc": {
+        "ci95_low": 0.49687824198400493,
+        "ci95_high": 0.6380702924549971
+      },
+      "ap": {
+        "ci95_low": 0.024909109561611454,
+        "ci95_high": 0.047484243966974995
+      },
+      "top10_sens": {
+        "ci95_low": 0.11958089277029456,
+        "ci95_high": 0.20151404741000875
+      }
+    }
+  },
+  "strictly_prospective_2019_2021": {
+    "births": 3366,
+    "deaths": 75,
+    "prevalence": 0.022281639928698752,
+    "models": {
+      "Logistic regression": {
+        "average_precision": 0.023850839126516227,
+        "roc_auc": 0.5142428846348628,
+        "weighted_roc_auc": 0.5632119205335713,
+        "top10_sensitivity": 0.08,
+        "top10_precision": 0.02564102564102564,
+        "top10_tp": 6
+      },
+      "Random forest": {
+        "average_precision": 0.02535876390727551,
+        "roc_auc": 0.5234295553529829,
+        "weighted_roc_auc": 0.6015923499028181,
+        "top10_sensitivity": 0.10666666666666667,
+        "top10_precision": 0.03278688524590164,
+        "top10_tp": 8
+      },
+      "Histogram gradient boosting": {
+        "average_precision": 0.024400460055799465,
+        "roc_auc": 0.5276957358452344,
+        "weighted_roc_auc": 0.6335251218553501,
+        "top10_sensitivity": 0.10666666666666667,
+        "top10_precision": 0.029197080291970802,
+        "top10_tp": 8
+      },
+      "XGBoost": {
+        "average_precision": 0.025706260293959123,
+        "roc_auc": 0.5314291502076369,
+        "weighted_roc_auc": 0.6143080223690625,
+        "top10_sensitivity": 0.09333333333333334,
+        "top10_precision": 0.02348993288590604,
+        "top10_tp": 7
+      },
+      "MLP": {
+        "average_precision": 0.023450394617175057,
+        "roc_auc": 0.5073351564873898,
+        "weighted_roc_auc": 0.5197433793548348,
+        "top10_sensitivity": 0.06666666666666667,
+        "top10_precision": 0.021551724137931036,
+        "top10_tp": 5
+      },
+      "CNN1D": {
+        "average_precision": 0.023877243063560517,
+        "roc_auc": 0.525538336878355,
+        "weighted_roc_auc": 0.5641869540750775,
+        "top10_sensitivity": 0.08,
+        "top10_precision": 0.025,
+        "top10_tp": 6
+      }
+    }
+  },
+  "calibration_ext2025": {
+    "XGBoost": {
+      "logistic_calibration_slope": 0.9271079897880554,
+      "logistic_calibration_intercept": -2.1861090660095215,
+      "deciles": [
+        {
+          "decile": 1,
+          "births": 2111,
+          "deaths": 27,
+          "observed_rate": 0.012790146849834202,
+          "mean_score": 0.06768625974655151
+        },
+        {
+          "decile": 2,
+          "births": 2111,
+          "deaths": 25,
+          "observed_rate": 0.011842728564661297,
+          "mean_score": 0.08333595097064972
+        },
+        {
+          "decile": 3,
+          "births": 2110,
+          "deaths": 25,
+          "observed_rate": 0.011848341232227487,
+          "mean_score": 0.0928288921713829
+        },
+        {
+          "decile": 4,
+          "births": 2111,
+          "deaths": 39,
+          "observed_rate": 0.018474656560871626,
+          "mean_score": 0.10316377133131027
+        },
+        {
+          "decile": 5,
+          "births": 2111,
+          "deaths": 36,
+          "observed_rate": 0.01705352913311227,
+          "mean_score": 0.11084751784801483
+        },
+        {
+          "decile": 6,
+          "births": 2110,
+          "deaths": 24,
+          "observed_rate": 0.011374407582938388,
+          "mean_score": 0.11809255927801132
+        },
+        {
+          "decile": 7,
+          "births": 2111,
+          "deaths": 32,
+          "observed_rate": 0.015158692562766462,
+          "mean_score": 0.12913987040519714
+        },
+        {
+          "decile": 8,
+          "births": 2110,
+          "deaths": 42,
+          "observed_rate": 0.01990521327014218,
+          "mean_score": 0.14091148972511292
+        },
+        {
+          "decile": 9,
+          "births": 2111,
+          "deaths": 49,
+          "observed_rate": 0.023211747986736146,
+          "mean_score": 0.1614219695329666
+        },
+        {
+          "decile": 10,
+          "births": 2111,
+          "deaths": 95,
+          "observed_rate": 0.045002368545712934,
+          "mean_score": 0.23984867334365845
+        }
+      ]
+    },
+    "Histogram gradient boosting": {
+      "logistic_calibration_slope": 0.9814181771745353,
+      "logistic_calibration_intercept": -0.2537827643209986,
+      "deciles": [
+        {
+          "decile": 1,
+          "births": 2111,
+          "deaths": 20,
+          "observed_rate": 0.009474182851729039,
+          "mean_score": 0.013108480821212992
+        },
+        {
+          "decile": 2,
+          "births": 2111,
+          "deaths": 20,
+          "observed_rate": 0.009474182851729039,
+          "mean_score": 0.015323370752573489
+        },
+        {
+          "decile": 3,
+          "births": 2110,
+          "deaths": 29,
+          "observed_rate": 0.013744075829383886,
+          "mean_score": 0.016783100748912184
+        },
+        {
+          "decile": 4,
+          "births": 2111,
+          "deaths": 36,
+          "observed_rate": 0.01705352913311227,
+          "mean_score": 0.018163289310492055
+        },
+        {
+          "decile": 5,
+          "births": 2111,
+          "deaths": 36,
+          "observed_rate": 0.01705352913311227,
+          "mean_score": 0.019070801648966174
+        },
+        {
+          "decile": 6,
+          "births": 2110,
+          "deaths": 34,
+          "observed_rate": 0.016113744075829384,
+          "mean_score": 0.020547769005163568
+        },
+        {
+          "decile": 7,
+          "births": 2111,
+          "deaths": 42,
+          "observed_rate": 0.01989578398863098,
+          "mean_score": 0.02179731714428145
+        },
+        {
+          "decile": 8,
+          "births": 2110,
+          "deaths": 39,
+          "observed_rate": 0.01848341232227488,
+          "mean_score": 0.023701886039130093
+        },
+        {
+          "decile": 9,
+          "births": 2111,
+          "deaths": 40,
+          "observed_rate": 0.018948365703458078,
+          "mean_score": 0.027660803174696498
+        },
+        {
+          "decile": 10,
+          "births": 2111,
+          "deaths": 98,
+          "observed_rate": 0.04642349597347229,
+          "mean_score": 0.04714744938522354
+        }
+      ]
+    }
+  },
+  "explainability_xgb_ext2025": {
+    "mean_abs_shap_logodds": [
+      {
+        "feature": "predictor_orden_nacimiento",
+        "value": 0.21165545284748077
+      },
+      {
+        "feature": "predictor_intervalo_previo_meses",
+        "value": 0.2095390260219574
+      },
+      {
+        "feature": "predictor_edad_materna_al_nacer_meses",
+        "value": 0.19266252219676971
+      },
+      {
+        "feature": "predictor_sexo",
+        "value": 0.10931488871574402
+      },
+      {
+        "feature": "predictor_parto_multiple",
+        "value": 0.0565953403711319
+      },
+      {
+        "feature": "predictor_lengua_materna",
+        "value": 0.046796560287475586
+      },
+      {
+        "feature": "predictor_hermanos_fallecidos_previos",
+        "value": 0.04517949000000954
+      },
+      {
+        "feature": "predictor_es_primer_hijo",
+        "value": 0.0019127336563542485
+      }
+    ],
+    "permutation_auc_drop_ext2025": [
+      {
+        "feature": "predictor_edad_materna_al_nacer_meses",
+        "value": 0.03981149433850739
+      },
+      {
+        "feature": "predictor_intervalo_previo_meses",
+        "value": 0.031156436735947313
+      },
+      {
+        "feature": "predictor_orden_nacimiento",
+        "value": 0.029871820855535747
+      },
+      {
+        "feature": "predictor_parto_multiple",
+        "value": 0.02092425341156311
+      },
+      {
+        "feature": "predictor_hermanos_fallecidos_previos",
+        "value": 0.009245242142983412
+      },
+      {
+        "feature": "predictor_sexo",
+        "value": 0.00854924847952233
+      },
+      {
+        "feature": "predictor_lengua_materna",
+        "value": 0.004103194467487925
+      },
+      {
+        "feature": "predictor_es_primer_hijo",
+        "value": -0.00011442947255216885
+      }
+    ]
+  }
+}

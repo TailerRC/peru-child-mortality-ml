@@ -1,0 +1,16 @@
+# Documentación interna de agentes (no subir a GitHub)
+AGENTS.md
+
+# Datos crudos y archivos comprimidos pesados (superan límite de GitHub)
+*.zip
+*.rar
+Project/Data/
+*.csv
+
+# Artefactos temporales, cachés y logs de entrenamiento
+.DS_Store
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+Project/lightning_logs/
+*.log
