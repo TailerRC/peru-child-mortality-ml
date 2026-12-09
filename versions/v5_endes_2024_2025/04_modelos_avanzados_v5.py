@@ -1,10 +1,11 @@
 """Modelos avanzados, ajuste por HHID y ensambles sobre E2, E3a y E3b (V5).
 
-Mejoras respecto a 03_entrenar_y_evaluar_v5.py:
-  1. Codificación categórica nativa para árboles (HistGB y XGBoost) en lugar de OneHot disperso.
-  2. Búsqueda de hiperparámetros con RandomizedSearchCV + StratifiedGroupKFold por HHID.
-  3. Incorporación de ExtraTreesClassifier y ensamble (Soft-Voting + Rank-Ensemble).
-  4. TabularResNet con FocalLoss y CosineAnnealingLR en PyTorch.
+Corrección metodológica estricta:
+  - Todo el preprocesamiento (imputación por mediana, moda, escalado y codificación
+    categórica) está encapsulado DENTRO de un Pipeline en cada fold de
+    RandomizedSearchCV (StratifiedGroupKFold por HHID).
+  - Ningún fold de validación interna ni ENDES 2025 participa en el cálculo de la
+    mediana, categorías o escalado.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ import pandas as pd
 import torch
 import torch.nn as nn
 from scipy.stats import rankdata
+from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import ExtraTreesClassifier, HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
@@ -65,6 +67,35 @@ PERINATAL_CLEAN_NUM = ["peso_nacer_gramos"]
 PERINATAL_CLEAN_CAT = ["lugar_parto", "cesarea", "bajo_peso_nacer"]
 PERINATAL_FULL_NUM = ["controles_prenatales", "peso_nacer_gramos"]
 PERINATAL_FULL_CAT = ["prenatal_medico", "lugar_parto", "cesarea", "bajo_peso_nacer"]
+
+
+class NativeTreePreprocessor(BaseEstimator, TransformerMixin):
+    """Calcula medianas y categorías SOLO sobre el fold de entrenamiento."""
+
+    def __init__(self, num_cols: list[str], cat_cols: list[str]) -> None:
+        self.num_cols = num_cols
+        self.cat_cols = cat_cols
+
+    def fit(self, X: pd.DataFrame, y=None):
+        self.medians_: dict[str, float] = {}
+        for c in self.num_cols:
+            self.medians_[c] = float(X[c].median())
+        self.categories_: dict[str, pd.Index] = {}
+        for c in self.cat_cols:
+            s = X[c].fillna(-999).astype(str)
+            self.categories_[c] = pd.Index(sorted(s.unique()))
+        return self
+
+    def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        out = X[self.num_cols + self.cat_cols].copy()
+        for c in self.num_cols:
+            out[c] = out[c].fillna(self.medians_[c]).astype(float)
+        for c in self.cat_cols:
+            s = out[c].fillna(-999).astype(str)
+            cats = self.categories_[c]
+            s = s.where(s.isin(cats), other=np.nan)
+            out[c] = pd.Categorical(s, categories=cats)
+        return out
 
 
 class ResBlock(nn.Module):
@@ -192,52 +223,8 @@ def evaluate_predictions(y_true: np.ndarray, y_prob: np.ndarray, weights: np.nda
     }
 
 
-def prepare_tree_native_frames(
-    df_tr: pd.DataFrame, df_ex: pd.DataFrame, num_cols: list[str], cat_cols: list[str]
-) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Prepara DataFrames con categóricas nativas (category dtype) para HistGB y XGBoost."""
-    X_tr = df_tr[num_cols + cat_cols].copy()
-    X_ex = df_ex[num_cols + cat_cols].copy()
-    for c in num_cols:
-        med = X_tr[c].median()
-        X_tr[c] = X_tr[c].fillna(med).astype(float)
-        X_ex[c] = X_ex[c].fillna(med).astype(float)
-    for c in cat_cols:
-        tr_s = X_tr[c].fillna(-999).astype(str)
-        ex_s = X_ex[c].fillna(-999).astype(str)
-        cats = pd.Index(sorted(tr_s.unique()))
-        X_tr[c] = pd.Categorical(tr_s, categories=cats)
-        X_ex[c] = pd.Categorical(ex_s, categories=cats)
-    return X_tr, X_ex
-
-
-def run_advanced_experiment(
-    name: str,
-    train_csv: Path,
-    ext_csv: Path,
-    num_cols: list[str],
-    cat_cols: list[str],
-    only_bidx1: bool = False,
-) -> dict:
-    print(f"\n=== Experimento Avanzado: {name} ===")
-    df_tr = pd.read_csv(train_csv)
-    df_ex = pd.read_csv(ext_csv)
-    if only_bidx1:
-        df_tr = df_tr[df_tr["BIDX"] == 1].reset_index(drop=True)
-        df_ex = df_ex[df_ex["BIDX"] == 1].reset_index(drop=True)
-
-    y_tr = df_tr["target"].to_numpy(dtype=int)
-    y_ex = df_ex["target"].to_numpy(dtype=int)
-    w_ex = df_ex["peso_muestral"].to_numpy(dtype=float)
-    h_tr = df_tr["HHID"].astype(str).to_numpy()
-    h_ex = df_ex["HHID"].astype(str).to_numpy()
-    pos_w = float((y_tr == 0).sum() / max((y_tr == 1).sum(), 1))
-
-    # 1) Frames nativos para HistGB y XGBoost (enable_categorical=True)
-    X_tr_nat, X_ex_nat = prepare_tree_native_frames(df_tr, df_ex, num_cols, cat_cols)
-
-    # 2) Matriz ordinal para RandomForest / ExtraTrees
-    pre_ord = ColumnTransformer(
+def make_ordinal_pre(num_cols: list[str], cat_cols: list[str]) -> ColumnTransformer:
+    return ColumnTransformer(
         [
             ("num", SimpleImputer(strategy="median"), num_cols),
             (
@@ -252,11 +239,10 @@ def run_advanced_experiment(
             ),
         ]
     )
-    X_tr_ord = pre_ord.fit_transform(df_tr[num_cols + cat_cols])
-    X_ex_ord = pre_ord.transform(df_ex[num_cols + cat_cols])
 
-    # 3) Matriz OHE + Escalada para LogisticRegression y TabularResNet
-    pre_ohe = ColumnTransformer(
+
+def make_ohe_pre(num_cols: list[str], cat_cols: list[str]) -> ColumnTransformer:
+    return ColumnTransformer(
         [
             ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), num_cols),
             (
@@ -271,11 +257,35 @@ def run_advanced_experiment(
             ),
         ]
     )
-    X_tr_ohe = pre_ohe.fit_transform(df_tr[num_cols + cat_cols])
-    X_ex_ohe = pre_ohe.transform(df_ex[num_cols + cat_cols])
+
+
+def run_advanced_experiment(
+    name: str,
+    train_csv: Path,
+    ext_csv: Path,
+    num_cols: list[str],
+    cat_cols: list[str],
+    only_bidx1: bool = False,
+) -> dict:
+    print(f"\n=== Experimento Avanzado (Imputación estricta por fold): {name} ===")
+    df_tr = pd.read_csv(train_csv)
+    df_ex = pd.read_csv(ext_csv)
+    if only_bidx1:
+        df_tr = df_tr[df_tr["BIDX"] == 1].reset_index(drop=True)
+        df_ex = df_ex[df_ex["BIDX"] == 1].reset_index(drop=True)
+
+    feat_cols = num_cols + cat_cols
+    X_tr_raw = df_tr[feat_cols]
+    X_ex_raw = df_ex[feat_cols]
+    y_tr = df_tr["target"].to_numpy(dtype=int)
+    y_ex = df_ex["target"].to_numpy(dtype=int)
+    w_ex = df_ex["peso_muestral"].to_numpy(dtype=float)
+    h_tr = df_tr["HHID"].astype(str).to_numpy()
+    h_ex = df_ex["HHID"].astype(str).to_numpy()
+    pos_w = float((y_tr == 0).sum() / max((y_tr == 1).sum(), 1))
 
     cv = StratifiedGroupKFold(n_splits=4)
-    splits = list(cv.split(X_tr_nat, y_tr, groups=h_tr))
+    splits = list(cv.split(X_tr_raw, y_tr, groups=h_tr))
 
     preds: dict[str, np.ndarray] = {}
     results: dict = {
@@ -283,28 +293,38 @@ def run_advanced_experiment(
         "pos_train": int(y_tr.sum()),
         "n_ext": int(len(df_ex)),
         "pos_ext": int(y_ex.sum()),
+        "fold_level_imputation": True,
         "models": {},
     }
 
-    # --- XGBoost Tuned (nativo) ---
+    # --- 1. XGBoost Tuned (Pipeline: NativeTreePreprocessor dentro de cada fold) ---
+    xgb_pipe = Pipeline(
+        [
+            ("pre", NativeTreePreprocessor(num_cols, cat_cols)),
+            (
+                "clf",
+                XGBClassifier(
+                    enable_categorical=True,
+                    tree_method="hist",
+                    eval_metric="aucpr",
+                    scale_pos_weight=pos_w,
+                    n_jobs=-1,
+                    random_state=SEED,
+                ),
+            ),
+        ]
+    )
     xgb_search = RandomizedSearchCV(
-        XGBClassifier(
-            enable_categorical=True,
-            tree_method="hist",
-            eval_metric="aucpr",
-            scale_pos_weight=pos_w,
-            n_jobs=-1,
-            random_state=SEED,
-        ),
+        xgb_pipe,
         param_distributions={
-            "n_estimators": [150, 250, 400],
-            "learning_rate": [0.02, 0.03, 0.05],
-            "max_depth": [2, 3, 4],
-            "min_child_weight": [5, 10, 20],
-            "subsample": [0.7, 0.85, 1.0],
-            "colsample_bytree": [0.7, 0.85, 1.0],
-            "reg_alpha": [0.0, 0.5, 2.0],
-            "reg_lambda": [1.0, 3.0, 10.0],
+            "clf__n_estimators": [150, 250, 400],
+            "clf__learning_rate": [0.02, 0.03, 0.05],
+            "clf__max_depth": [2, 3, 4],
+            "clf__min_child_weight": [5, 10, 20],
+            "clf__subsample": [0.7, 0.85, 1.0],
+            "clf__colsample_bytree": [0.7, 0.85, 1.0],
+            "clf__reg_alpha": [0.0, 0.5, 2.0],
+            "clf__reg_lambda": [1.0, 3.0, 10.0],
         },
         n_iter=16,
         scoring="roc_auc",
@@ -312,21 +332,30 @@ def run_advanced_experiment(
         random_state=SEED,
         n_jobs=1,
     )
-    xgb_search.fit(X_tr_nat, y_tr)
-    preds["XGBoost_Tuned"] = xgb_search.best_estimator_.predict_proba(X_ex_nat)[:, 1]
+    xgb_search.fit(X_tr_raw, y_tr)
+    preds["XGBoost_Tuned"] = xgb_search.best_estimator_.predict_proba(X_ex_raw)[:, 1]
     results["xgb_best_params"] = xgb_search.best_params_
 
-    # --- HistGradientBoosting Tuned (nativo) ---
+    # --- 2. HistGradientBoosting Tuned (Pipeline dentro de cada fold) ---
+    hgb_pipe = Pipeline(
+        [
+            ("pre", NativeTreePreprocessor(num_cols, cat_cols)),
+            (
+                "clf",
+                HistGradientBoostingClassifier(
+                    categorical_features="from_dtype", class_weight="balanced", random_state=SEED
+                ),
+            ),
+        ]
+    )
     hgb_search = RandomizedSearchCV(
-        HistGradientBoostingClassifier(
-            categorical_features="from_dtype", class_weight="balanced", random_state=SEED
-        ),
+        hgb_pipe,
         param_distributions={
-            "max_iter": [150, 250, 350],
-            "learning_rate": [0.02, 0.04, 0.06],
-            "max_depth": [3, 4, 5, None],
-            "min_samples_leaf": [20, 40, 80],
-            "l2_regularization": [0.0, 1.0, 5.0],
+            "clf__max_iter": [150, 250, 350],
+            "clf__learning_rate": [0.02, 0.04, 0.06],
+            "clf__max_depth": [3, 4, 5, None],
+            "clf__min_samples_leaf": [20, 40, 80],
+            "clf__l2_regularization": [0.0, 1.0, 5.0],
         },
         n_iter=14,
         scoring="roc_auc",
@@ -334,18 +363,24 @@ def run_advanced_experiment(
         random_state=SEED,
         n_jobs=1,
     )
-    hgb_search.fit(X_tr_nat, y_tr)
-    preds["HistGB_Tuned"] = hgb_search.best_estimator_.predict_proba(X_ex_nat)[:, 1]
+    hgb_search.fit(X_tr_raw, y_tr)
+    preds["HistGB_Tuned"] = hgb_search.best_estimator_.predict_proba(X_ex_raw)[:, 1]
     results["hgb_best_params"] = hgb_search.best_params_
 
-    # --- RandomForest & ExtraTrees Tuned ---
+    # --- 3. RandomForest Tuned (Pipeline dentro de cada fold) ---
+    rf_pipe = Pipeline(
+        [
+            ("pre", make_ordinal_pre(num_cols, cat_cols)),
+            ("clf", RandomForestClassifier(class_weight="balanced_subsample", n_jobs=-1, random_state=SEED)),
+        ]
+    )
     rf_search = RandomizedSearchCV(
-        RandomForestClassifier(class_weight="balanced_subsample", n_jobs=-1, random_state=SEED),
+        rf_pipe,
         param_distributions={
-            "n_estimators": [300, 500],
-            "max_depth": [6, 8, 12],
-            "min_samples_leaf": [5, 12, 25],
-            "max_features": ["sqrt", 0.5],
+            "clf__n_estimators": [300, 500],
+            "clf__max_depth": [6, 8, 12],
+            "clf__min_samples_leaf": [5, 12, 25],
+            "clf__max_features": ["sqrt", 0.5],
         },
         n_iter=8,
         scoring="roc_auc",
@@ -353,16 +388,23 @@ def run_advanced_experiment(
         random_state=SEED,
         n_jobs=1,
     )
-    rf_search.fit(X_tr_ord, y_tr)
-    preds["RandomForest_Tuned"] = rf_search.best_estimator_.predict_proba(X_ex_ord)[:, 1]
+    rf_search.fit(X_tr_raw, y_tr)
+    preds["RandomForest_Tuned"] = rf_search.best_estimator_.predict_proba(X_ex_raw)[:, 1]
 
+    # --- 4. ExtraTrees Tuned (Pipeline dentro de cada fold) ---
+    et_pipe = Pipeline(
+        [
+            ("pre", make_ordinal_pre(num_cols, cat_cols)),
+            ("clf", ExtraTreesClassifier(class_weight="balanced_subsample", n_jobs=-1, random_state=SEED)),
+        ]
+    )
     et_search = RandomizedSearchCV(
-        ExtraTreesClassifier(class_weight="balanced_subsample", n_jobs=-1, random_state=SEED),
+        et_pipe,
         param_distributions={
-            "n_estimators": [300, 500],
-            "max_depth": [6, 10, 14],
-            "min_samples_leaf": [5, 12, 25],
-            "max_features": ["sqrt", 0.5],
+            "clf__n_estimators": [300, 500],
+            "clf__max_depth": [6, 10, 14],
+            "clf__min_samples_leaf": [5, 12, 25],
+            "clf__max_features": ["sqrt", 0.5],
         },
         n_iter=8,
         scoring="roc_auc",
@@ -370,28 +412,37 @@ def run_advanced_experiment(
         random_state=SEED,
         n_jobs=1,
     )
-    et_search.fit(X_tr_ord, y_tr)
-    preds["ExtraTrees_Tuned"] = et_search.best_estimator_.predict_proba(X_ex_ord)[:, 1]
+    et_search.fit(X_tr_raw, y_tr)
+    preds["ExtraTrees_Tuned"] = et_search.best_estimator_.predict_proba(X_ex_raw)[:, 1]
 
-    # --- LogisticRegression L2 Tuned ---
+    # --- 5. LogisticRegression L2 Tuned (Pipeline dentro de cada fold) ---
+    lr_pipe = Pipeline(
+        [
+            ("pre", make_ohe_pre(num_cols, cat_cols)),
+            ("clf", LogisticRegression(max_iter=1000, class_weight="balanced", random_state=SEED)),
+        ]
+    )
     lr_search = RandomizedSearchCV(
-        LogisticRegression(max_iter=1000, class_weight="balanced", random_state=SEED),
-        param_distributions={"C": [0.01, 0.05, 0.1, 0.5, 1.0, 5.0]},
+        lr_pipe,
+        param_distributions={"clf__C": [0.01, 0.05, 0.1, 0.5, 1.0, 5.0]},
         n_iter=6,
         scoring="roc_auc",
         cv=splits,
         random_state=SEED,
         n_jobs=1,
     )
-    lr_search.fit(X_tr_ohe, y_tr)
-    preds["LogisticRegression_Tuned"] = lr_search.best_estimator_.predict_proba(X_ex_ohe)[:, 1]
+    lr_search.fit(X_tr_raw, y_tr)
+    preds["LogisticRegression_Tuned"] = lr_search.best_estimator_.predict_proba(X_ex_raw)[:, 1]
 
-    # --- TabularResNet (PyTorch + FocalLoss) ---
+    # --- 6. TabularResNet (sin CV interna: ajusta preprocesador solo con df_tr) ---
+    pre_dl = make_ohe_pre(num_cols, cat_cols)
+    X_tr_ohe = pre_dl.fit_transform(X_tr_raw)
+    X_ex_ohe = pre_dl.transform(X_ex_raw)
     preds["TabularResNet_Focal"] = train_tabular_resnet(
         X_tr_ohe.astype(np.float32), y_tr, X_ex_ohe.astype(np.float32), epochs=24
     )
 
-    # --- Rank-Ensemble (combina XGBoost + HistGB + RF + ExtraTrees + LR) ---
+    # --- 7. Rank-Ensemble ---
     ensemble_keys = ["XGBoost_Tuned", "HistGB_Tuned", "RandomForest_Tuned", "ExtraTrees_Tuned", "LogisticRegression_Tuned"]
     rank_matrix = np.vstack([rankdata(preds[k]) / len(y_ex) for k in ensemble_keys])
     preds["RankEnsemble_5Models"] = rank_matrix.mean(axis=0)
