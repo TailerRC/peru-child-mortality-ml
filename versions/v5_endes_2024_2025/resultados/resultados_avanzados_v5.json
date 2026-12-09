@@ -4,6 +4,7 @@
     "pos_train": 1576,
     "n_ext": 20702,
     "pos_ext": 384,
+    "fold_level_imputation": true,
     "models": {
       "XGBoost_Tuned": {
         "ap": 0.0425,
@@ -11,6 +12,10 @@
         "wroc_auc": 0.6682,
         "top10_sens": 0.2292,
         "top10_prec": 0.0425,
+        "top10_alerts": 2071,
+        "top10_hits": 88,
+        "thr05_alerts": 5390,
+        "thr05_hits": 161,
         "ap_ci95": [
           0.0309,
           0.0608
@@ -30,6 +35,10 @@
         "wroc_auc": 0.6435,
         "top10_sens": 0.2422,
         "top10_prec": 0.0449,
+        "top10_alerts": 2071,
+        "top10_hits": 93,
+        "thr05_alerts": 5040,
+        "thr05_hits": 160,
         "ap_ci95": [
           0.0278,
           0.0499
@@ -49,6 +58,10 @@
         "wroc_auc": 0.6299,
         "top10_sens": 0.2135,
         "top10_prec": 0.0396,
+        "top10_alerts": 2071,
+        "top10_hits": 82,
+        "thr05_alerts": 4107,
+        "thr05_hits": 132,
         "ap_ci95": [
           0.0277,
           0.0495
@@ -68,6 +81,10 @@
         "wroc_auc": 0.6343,
         "top10_sens": 0.2344,
         "top10_prec": 0.0435,
+        "top10_alerts": 2071,
+        "top10_hits": 90,
+        "thr05_alerts": 5760,
+        "thr05_hits": 158,
         "ap_ci95": [
           0.0289,
           0.0561
@@ -87,6 +104,10 @@
         "wroc_auc": 0.6436,
         "top10_sens": 0.2083,
         "top10_prec": 0.0386,
+        "top10_alerts": 2071,
+        "top10_hits": 80,
+        "thr05_alerts": 6757,
+        "thr05_hits": 175,
         "ap_ci95": [
           0.0287,
           0.0562
@@ -106,6 +127,10 @@
         "wroc_auc": 0.5998,
         "top10_sens": 0.2135,
         "top10_prec": 0.0396,
+        "top10_alerts": 2071,
+        "top10_hits": 82,
+        "thr05_alerts": 19956,
+        "thr05_hits": 365,
         "ap_ci95": [
           0.0259,
           0.0492
@@ -125,6 +150,10 @@
         "wroc_auc": 0.6539,
         "top10_sens": 0.2188,
         "top10_prec": 0.0406,
+        "top10_alerts": 2071,
+        "top10_hits": 84,
+        "thr05_alerts": 10215,
+        "thr05_hits": 237,
         "ap_ci95": [
           0.0303,
           0.0592
@@ -140,21 +169,21 @@
       }
     },
     "xgb_best_params": {
-      "subsample": 0.7,
-      "reg_lambda": 10.0,
-      "reg_alpha": 0.5,
-      "n_estimators": 250,
-      "min_child_weight": 10,
-      "max_depth": 2,
-      "learning_rate": 0.03,
-      "colsample_bytree": 1.0
+      "clf__subsample": 0.7,
+      "clf__reg_lambda": 10.0,
+      "clf__reg_alpha": 0.5,
+      "clf__n_estimators": 250,
+      "clf__min_child_weight": 10,
+      "clf__max_depth": 2,
+      "clf__learning_rate": 0.03,
+      "clf__colsample_bytree": 1.0
     },
     "hgb_best_params": {
-      "min_samples_leaf": 20,
-      "max_iter": 250,
-      "max_depth": 3,
-      "learning_rate": 0.02,
-      "l2_regularization": 5.0
+      "clf__min_samples_leaf": 20,
+      "clf__max_iter": 250,
+      "clf__max_depth": 3,
+      "clf__learning_rate": 0.02,
+      "clf__l2_regularization": 5.0
     }
   },
   "E3a_Infantil_REC41_2024_2025": {

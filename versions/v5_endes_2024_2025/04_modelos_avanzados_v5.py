@@ -10,6 +10,7 @@ Corrección metodológica estricta:
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -67,6 +68,17 @@ PERINATAL_CLEAN_NUM = ["peso_nacer_gramos"]
 PERINATAL_CLEAN_CAT = ["lugar_parto", "cesarea", "bajo_peso_nacer"]
 PERINATAL_FULL_NUM = ["controles_prenatales", "peso_nacer_gramos"]
 PERINATAL_FULL_CAT = ["prenatal_medico", "lugar_parto", "cesarea", "bajo_peso_nacer"]
+
+
+class FoldXGBClassifier(XGBClassifier):
+    """Calcula scale_pos_weight exclusivamente con las etiquetas del fold de entrenamiento."""
+
+    def fit(self, X, y, **kwargs):
+        y_arr = np.asarray(y)
+        n_pos = max(int((y_arr == 1).sum()), 1)
+        n_neg = max(int((y_arr == 0).sum()), 1)
+        self.set_params(scale_pos_weight=float(n_neg / n_pos))
+        return super().fit(X, y, **kwargs)
 
 
 class NativeTreePreprocessor(BaseEstimator, TransformerMixin):
@@ -174,11 +186,11 @@ def train_tabular_resnet(X_train: np.ndarray, y_train: np.ndarray, X_eval: np.nd
         return torch.sigmoid(model(torch.tensor(X_eval, dtype=torch.float32))).numpy()
 
 
-def top_k_metrics(y_true: np.ndarray, y_prob: np.ndarray, frac: float = 0.10) -> tuple[float, float]:
+def top_k_metrics(y_true: np.ndarray, y_prob: np.ndarray, frac: float = 0.10) -> tuple[float, float, int, int]:
     k = max(int(np.ceil(len(y_true) * frac)), 1)
     idx = np.argsort(-y_prob)[:k]
     hits = int(y_true[idx].sum())
-    return hits / max(int(y_true.sum()), 1), hits / k
+    return hits / max(int(y_true.sum()), 1), hits / k, k, hits
 
 
 def bootstrap_ci_by_hhid(
@@ -211,7 +223,10 @@ def evaluate_predictions(y_true: np.ndarray, y_prob: np.ndarray, weights: np.nda
     ap = float(average_precision_score(y_true, y_prob))
     auc = float(roc_auc_score(y_true, y_prob))
     wauc = float(roc_auc_score(y_true, y_prob, sample_weight=weights))
-    sens10, prec10 = top_k_metrics(y_true, y_prob, 0.10)
+    sens10, prec10, top10_alerts, top10_hits = top_k_metrics(y_true, y_prob, 0.10)
+    pred05 = y_prob >= 0.5
+    thr05_alerts = int(pred05.sum())
+    thr05_hits = int(y_true[pred05].sum())
     cis = bootstrap_ci_by_hhid(y_true, y_prob, weights, hhids, n_boot=1000)
     return {
         "ap": round(ap, 4),
@@ -219,6 +234,10 @@ def evaluate_predictions(y_true: np.ndarray, y_prob: np.ndarray, weights: np.nda
         "wroc_auc": round(wauc, 4),
         "top10_sens": round(sens10, 4),
         "top10_prec": round(prec10, 4),
+        "top10_alerts": top10_alerts,
+        "top10_hits": top10_hits,
+        "thr05_alerts": thr05_alerts,
+        "thr05_hits": thr05_hits,
         **cis,
     }
 
@@ -297,17 +316,16 @@ def run_advanced_experiment(
         "models": {},
     }
 
-    # --- 1. XGBoost Tuned (Pipeline: NativeTreePreprocessor dentro de cada fold) ---
+    # --- 1. XGBoost Tuned (Pipeline: NativeTreePreprocessor + scale_pos_weight dentro de cada fold) ---
     xgb_pipe = Pipeline(
         [
             ("pre", NativeTreePreprocessor(num_cols, cat_cols)),
             (
                 "clf",
-                XGBClassifier(
+                FoldXGBClassifier(
                     enable_categorical=True,
                     tree_method="hist",
                     eval_metric="aucpr",
-                    scale_pos_weight=pos_w,
                     n_jobs=-1,
                     random_state=SEED,
                 ),
@@ -459,7 +477,13 @@ def run_advanced_experiment(
 
 
 def main() -> None:
-    out: dict = {}
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only-e2", action="store_true", help="Ejecuta solo E2 (2022-2024 -> 2025)")
+    args = parser.parse_args()
+
+    out_path = RES_DIR / "resultados_avanzados_v5.json"
+    out: dict = json.loads(out_path.read_text(encoding="utf-8")) if (args.only_e2 and out_path.exists()) else {}
+
     out["E2_U5M_2022_2024_2025"] = run_advanced_experiment(
         "E2 (U5M 2022-2024 -> 2025 | 8 predictores al nacer)",
         DATA_DIR / "e2_train_2022_2024.csv",
@@ -467,23 +491,23 @@ def main() -> None:
         BASE_NUM,
         BASE_CAT,
     )
-    out["E3a_Infantil_REC41_2024_2025"] = run_advanced_experiment(
-        "E3a (Infantil <12m 2024 -> 2025 | REC41 sin M14/M2A)",
-        DATA_DIR / "e3_train_2024.csv",
-        DATA_DIR / "e3_ext_2025.csv",
-        BASE_NUM + CTX_NUM + PERINATAL_CLEAN_NUM,
-        BASE_CAT + CTX_CAT + PERINATAL_CLEAN_CAT,
-    )
-    out["E3b_Infantil_BIDX1_2024_2025"] = run_advanced_experiment(
-        "E3b (Infantil <12m 2024 -> 2025 | Solo BIDX==1 con M14/M2A)",
-        DATA_DIR / "e3_train_2024.csv",
-        DATA_DIR / "e3_ext_2025.csv",
-        BASE_NUM + CTX_NUM + PERINATAL_FULL_NUM,
-        BASE_CAT + CTX_CAT + PERINATAL_FULL_CAT,
-        only_bidx1=True,
-    )
+    if not args.only_e2:
+        out["E3a_Infantil_REC41_2024_2025"] = run_advanced_experiment(
+            "E3a (Infantil <12m 2024 -> 2025 | REC41 sin M14/M2A)",
+            DATA_DIR / "e3_train_2024.csv",
+            DATA_DIR / "e3_ext_2025.csv",
+            BASE_NUM + CTX_NUM + PERINATAL_CLEAN_NUM,
+            BASE_CAT + CTX_CAT + PERINATAL_CLEAN_CAT,
+        )
+        out["E3b_Infantil_BIDX1_2024_2025"] = run_advanced_experiment(
+            "E3b (Infantil <12m 2024 -> 2025 | Solo BIDX==1 con M14/M2A)",
+            DATA_DIR / "e3_train_2024.csv",
+            DATA_DIR / "e3_ext_2025.csv",
+            BASE_NUM + CTX_NUM + PERINATAL_FULL_NUM,
+            BASE_CAT + CTX_CAT + PERINATAL_FULL_CAT,
+            only_bidx1=True,
+        )
 
-    out_path = RES_DIR / "resultados_avanzados_v5.json"
     out_path.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\nGuardado en: {out_path}")
 
