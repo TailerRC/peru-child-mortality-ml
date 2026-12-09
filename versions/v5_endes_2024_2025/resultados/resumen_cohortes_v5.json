@@ -1,0 +1,38 @@
+{
+  "E1_train_2024": {
+    "rows": 23191,
+    "positives": 491,
+    "prevalence_pct": 2.117,
+    "hhids": 15279
+  },
+  "E1_ext_2025": {
+    "rows": 21011,
+    "positives": 388,
+    "prevalence_pct": 1.847,
+    "hhids": 14074
+  },
+  "E2_train_2022_2024": {
+    "rows": 70832,
+    "positives": 1576,
+    "prevalence_pct": 2.225,
+    "hhids": 46309
+  },
+  "E2_ext_2025": {
+    "rows": 20702,
+    "positives": 384,
+    "prevalence_pct": 1.855,
+    "hhids": 13868
+  },
+  "E3_train_2024_perinatal": {
+    "rows": 16161,
+    "positives": 132,
+    "prevalence_pct": 0.817,
+    "hhids": 14667
+  },
+  "E3_ext_2025_perinatal": {
+    "rows": 15202,
+    "positives": 107,
+    "prevalence_pct": 0.704,
+    "hhids": 13906
+  }
+}

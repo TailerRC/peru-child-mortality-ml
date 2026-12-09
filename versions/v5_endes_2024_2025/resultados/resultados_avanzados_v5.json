@@ -1,0 +1,476 @@
+{
+  "E2_U5M_2022_2024_2025": {
+    "n_train": 70832,
+    "pos_train": 1576,
+    "n_ext": 20702,
+    "pos_ext": 384,
+    "models": {
+      "XGBoost_Tuned": {
+        "ap": 0.0425,
+        "roc_auc": 0.614,
+        "wroc_auc": 0.6682,
+        "top10_sens": 0.2292,
+        "top10_prec": 0.0425,
+        "ap_ci95": [
+          0.0309,
+          0.0608
+        ],
+        "roc_auc_ci95": [
+          0.5822,
+          0.6448
+        ],
+        "wroc_auc_ci95": [
+          0.6101,
+          0.7214
+        ]
+      },
+      "HistGB_Tuned": {
+        "ap": 0.0361,
+        "roc_auc": 0.6064,
+        "wroc_auc": 0.6435,
+        "top10_sens": 0.2422,
+        "top10_prec": 0.0449,
+        "ap_ci95": [
+          0.0278,
+          0.0499
+        ],
+        "roc_auc_ci95": [
+          0.5742,
+          0.6386
+        ],
+        "wroc_auc_ci95": [
+          0.5826,
+          0.6999
+        ]
+      },
+      "RandomForest_Tuned": {
+        "ap": 0.0357,
+        "roc_auc": 0.5981,
+        "wroc_auc": 0.6299,
+        "top10_sens": 0.2135,
+        "top10_prec": 0.0396,
+        "ap_ci95": [
+          0.0277,
+          0.0495
+        ],
+        "roc_auc_ci95": [
+          0.5672,
+          0.6284
+        ],
+        "wroc_auc_ci95": [
+          0.5774,
+          0.6863
+        ]
+      },
+      "ExtraTrees_Tuned": {
+        "ap": 0.0389,
+        "roc_auc": 0.6019,
+        "wroc_auc": 0.6343,
+        "top10_sens": 0.2344,
+        "top10_prec": 0.0435,
+        "ap_ci95": [
+          0.0289,
+          0.0561
+        ],
+        "roc_auc_ci95": [
+          0.5709,
+          0.6313
+        ],
+        "wroc_auc_ci95": [
+          0.5725,
+          0.6958
+        ]
+      },
+      "LogisticRegression_Tuned": {
+        "ap": 0.0399,
+        "roc_auc": 0.5965,
+        "wroc_auc": 0.6436,
+        "top10_sens": 0.2083,
+        "top10_prec": 0.0386,
+        "ap_ci95": [
+          0.0287,
+          0.0562
+        ],
+        "roc_auc_ci95": [
+          0.5664,
+          0.628
+        ],
+        "wroc_auc_ci95": [
+          0.5655,
+          0.7124
+        ]
+      },
+      "TabularResNet_Focal": {
+        "ap": 0.0341,
+        "roc_auc": 0.5758,
+        "wroc_auc": 0.5998,
+        "top10_sens": 0.2135,
+        "top10_prec": 0.0396,
+        "ap_ci95": [
+          0.0259,
+          0.0492
+        ],
+        "roc_auc_ci95": [
+          0.5425,
+          0.6071
+        ],
+        "wroc_auc_ci95": [
+          0.5371,
+          0.6596
+        ]
+      },
+      "RankEnsemble_5Models": {
+        "ap": 0.0415,
+        "roc_auc": 0.6093,
+        "wroc_auc": 0.6539,
+        "top10_sens": 0.2188,
+        "top10_prec": 0.0406,
+        "ap_ci95": [
+          0.0303,
+          0.0592
+        ],
+        "roc_auc_ci95": [
+          0.5777,
+          0.6403
+        ],
+        "wroc_auc_ci95": [
+          0.5988,
+          0.7112
+        ]
+      }
+    },
+    "xgb_best_params": {
+      "subsample": 0.7,
+      "reg_lambda": 10.0,
+      "reg_alpha": 0.5,
+      "n_estimators": 250,
+      "min_child_weight": 10,
+      "max_depth": 2,
+      "learning_rate": 0.03,
+      "colsample_bytree": 1.0
+    },
+    "hgb_best_params": {
+      "min_samples_leaf": 20,
+      "max_iter": 250,
+      "max_depth": 3,
+      "learning_rate": 0.02,
+      "l2_regularization": 5.0
+    }
+  },
+  "E3a_Infantil_REC41_2024_2025": {
+    "n_train": 16161,
+    "pos_train": 132,
+    "n_ext": 15202,
+    "pos_ext": 107,
+    "models": {
+      "XGBoost_Tuned": {
+        "ap": 0.0406,
+        "roc_auc": 0.8165,
+        "wroc_auc": 0.8614,
+        "top10_sens": 0.5421,
+        "top10_prec": 0.0381,
+        "ap_ci95": [
+          0.0285,
+          0.062
+        ],
+        "roc_auc_ci95": [
+          0.7696,
+          0.8573
+        ],
+        "wroc_auc_ci95": [
+          0.7986,
+          0.901
+        ]
+      },
+      "HistGB_Tuned": {
+        "ap": 0.035,
+        "roc_auc": 0.7881,
+        "wroc_auc": 0.7873,
+        "top10_sens": 0.5234,
+        "top10_prec": 0.0368,
+        "ap_ci95": [
+          0.0249,
+          0.0528
+        ],
+        "roc_auc_ci95": [
+          0.7359,
+          0.8365
+        ],
+        "wroc_auc_ci95": [
+          0.6662,
+          0.8873
+        ]
+      },
+      "RandomForest_Tuned": {
+        "ap": 0.0622,
+        "roc_auc": 0.8022,
+        "wroc_auc": 0.8486,
+        "top10_sens": 0.4579,
+        "top10_prec": 0.0322,
+        "ap_ci95": [
+          0.0394,
+          0.1144
+        ],
+        "roc_auc_ci95": [
+          0.7545,
+          0.8411
+        ],
+        "wroc_auc_ci95": [
+          0.7628,
+          0.915
+        ]
+      },
+      "ExtraTrees_Tuned": {
+        "ap": 0.0461,
+        "roc_auc": 0.7351,
+        "wroc_auc": 0.7975,
+        "top10_sens": 0.3925,
+        "top10_prec": 0.0276,
+        "ap_ci95": [
+          0.0278,
+          0.0907
+        ],
+        "roc_auc_ci95": [
+          0.6795,
+          0.7875
+        ],
+        "wroc_auc_ci95": [
+          0.6765,
+          0.8811
+        ]
+      },
+      "LogisticRegression_Tuned": {
+        "ap": 0.032,
+        "roc_auc": 0.7541,
+        "wroc_auc": 0.8236,
+        "top10_sens": 0.4486,
+        "top10_prec": 0.0316,
+        "ap_ci95": [
+          0.0206,
+          0.0601
+        ],
+        "roc_auc_ci95": [
+          0.7001,
+          0.8057
+        ],
+        "wroc_auc_ci95": [
+          0.756,
+          0.8694
+        ]
+      },
+      "TabularResNet_Focal": {
+        "ap": 0.0122,
+        "roc_auc": 0.5953,
+        "wroc_auc": 0.705,
+        "top10_sens": 0.243,
+        "top10_prec": 0.0171,
+        "ap_ci95": [
+          0.0089,
+          0.0191
+        ],
+        "roc_auc_ci95": [
+          0.5331,
+          0.6628
+        ],
+        "wroc_auc_ci95": [
+          0.5723,
+          0.8092
+        ]
+      },
+      "RankEnsemble_5Models": {
+        "ap": 0.0447,
+        "roc_auc": 0.8079,
+        "wroc_auc": 0.8529,
+        "top10_sens": 0.4579,
+        "top10_prec": 0.0322,
+        "ap_ci95": [
+          0.0301,
+          0.0775
+        ],
+        "roc_auc_ci95": [
+          0.7632,
+          0.8463
+        ],
+        "wroc_auc_ci95": [
+          0.7903,
+          0.9023
+        ]
+      }
+    },
+    "xgb_best_params": {
+      "subsample": 1.0,
+      "reg_lambda": 3.0,
+      "reg_alpha": 0.5,
+      "n_estimators": 150,
+      "min_child_weight": 20,
+      "max_depth": 2,
+      "learning_rate": 0.03,
+      "colsample_bytree": 0.85
+    },
+    "hgb_best_params": {
+      "min_samples_leaf": 20,
+      "max_iter": 150,
+      "max_depth": 3,
+      "learning_rate": 0.06,
+      "l2_regularization": 1.0
+    }
+  },
+  "E3b_Infantil_BIDX1_2024_2025": {
+    "n_train": 14050,
+    "pos_train": 54,
+    "n_ext": 13356,
+    "pos_ext": 45,
+    "models": {
+      "XGBoost_Tuned": {
+        "ap": 0.0157,
+        "roc_auc": 0.7066,
+        "wroc_auc": 0.6741,
+        "top10_sens": 0.3556,
+        "top10_prec": 0.012,
+        "ap_ci95": [
+          0.0078,
+          0.0353
+        ],
+        "roc_auc_ci95": [
+          0.6209,
+          0.7908
+        ],
+        "wroc_auc_ci95": [
+          0.5452,
+          0.8186
+        ]
+      },
+      "HistGB_Tuned": {
+        "ap": 0.0105,
+        "roc_auc": 0.6808,
+        "wroc_auc": 0.4743,
+        "top10_sens": 0.3556,
+        "top10_prec": 0.012,
+        "ap_ci95": [
+          0.006,
+          0.0223
+        ],
+        "roc_auc_ci95": [
+          0.5869,
+          0.7684
+        ],
+        "wroc_auc_ci95": [
+          0.2899,
+          0.7676
+        ]
+      },
+      "RandomForest_Tuned": {
+        "ap": 0.021,
+        "roc_auc": 0.8355,
+        "wroc_auc": 0.8677,
+        "top10_sens": 0.5333,
+        "top10_prec": 0.018,
+        "ap_ci95": [
+          0.0127,
+          0.0378
+        ],
+        "roc_auc_ci95": [
+          0.7794,
+          0.8882
+        ],
+        "wroc_auc_ci95": [
+          0.798,
+          0.9205
+        ]
+      },
+      "ExtraTrees_Tuned": {
+        "ap": 0.0213,
+        "roc_auc": 0.7993,
+        "wroc_auc": 0.847,
+        "top10_sens": 0.5556,
+        "top10_prec": 0.0187,
+        "ap_ci95": [
+          0.0124,
+          0.044
+        ],
+        "roc_auc_ci95": [
+          0.7289,
+          0.8673
+        ],
+        "wroc_auc_ci95": [
+          0.7431,
+          0.9167
+        ]
+      },
+      "LogisticRegression_Tuned": {
+        "ap": 0.0183,
+        "roc_auc": 0.7831,
+        "wroc_auc": 0.8209,
+        "top10_sens": 0.4222,
+        "top10_prec": 0.0142,
+        "ap_ci95": [
+          0.0104,
+          0.0335
+        ],
+        "roc_auc_ci95": [
+          0.7218,
+          0.8469
+        ],
+        "wroc_auc_ci95": [
+          0.7492,
+          0.8763
+        ]
+      },
+      "TabularResNet_Focal": {
+        "ap": 0.0079,
+        "roc_auc": 0.6115,
+        "wroc_auc": 0.7322,
+        "top10_sens": 0.2889,
+        "top10_prec": 0.0097,
+        "ap_ci95": [
+          0.0043,
+          0.0178
+        ],
+        "roc_auc_ci95": [
+          0.5162,
+          0.7031
+        ],
+        "wroc_auc_ci95": [
+          0.5606,
+          0.8271
+        ]
+      },
+      "RankEnsemble_5Models": {
+        "ap": 0.0182,
+        "roc_auc": 0.818,
+        "wroc_auc": 0.8124,
+        "top10_sens": 0.4222,
+        "top10_prec": 0.0142,
+        "ap_ci95": [
+          0.0101,
+          0.0352
+        ],
+        "roc_auc_ci95": [
+          0.769,
+          0.8631
+        ],
+        "wroc_auc_ci95": [
+          0.7726,
+          0.8661
+        ]
+      }
+    },
+    "xgb_best_params": {
+      "subsample": 0.7,
+      "reg_lambda": 10.0,
+      "reg_alpha": 0.5,
+      "n_estimators": 400,
+      "min_child_weight": 20,
+      "max_depth": 2,
+      "learning_rate": 0.03,
+      "colsample_bytree": 1.0
+    },
+    "hgb_best_params": {
+      "min_samples_leaf": 80,
+      "max_iter": 350,
+      "max_depth": null,
+      "learning_rate": 0.04,
+      "l2_regularization": 1.0
+    }
+  }
+}

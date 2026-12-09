@@ -1,0 +1,441 @@
+"""Modelos avanzados, ajuste por HHID y ensambles sobre E2, E3a y E3b (V5).
+
+Mejoras respecto a 03_entrenar_y_evaluar_v5.py:
+  1. Codificación categórica nativa para árboles (HistGB y XGBoost) en lugar de OneHot disperso.
+  2. Búsqueda de hiperparámetros con RandomizedSearchCV + StratifiedGroupKFold por HHID.
+  3. Incorporación de ExtraTreesClassifier y ensamble (Soft-Voting + Rank-Ensemble).
+  4. TabularResNet con FocalLoss y CosineAnnealingLR en PyTorch.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn as nn
+from scipy.stats import rankdata
+from sklearn.compose import ColumnTransformer
+from sklearn.ensemble import ExtraTreesClassifier, HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import average_precision_score, roc_auc_score
+from sklearn.model_selection import RandomizedSearchCV, StratifiedGroupKFold
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
+from torch.utils.data import DataLoader, TensorDataset, WeightedRandomSampler
+from xgboost import XGBClassifier
+
+ROOT = Path(__file__).resolve().parent
+DATA_DIR = ROOT / "datos_procesados"
+RES_DIR = ROOT / "resultados"
+RES_DIR.mkdir(parents=True, exist_ok=True)
+
+SEED = 42
+np.random.seed(SEED)
+torch.manual_seed(SEED)
+
+BASE_NUM = [
+    "orden_nacimiento",
+    "intervalo_previo_meses",
+    "edad_materna_al_nacer_meses",
+    "hermanos_fallecidos_previos",
+]
+BASE_CAT = ["sexo", "parto_multiple", "es_primer_hijo", "lengua_materna"]
+
+CTX_NUM = ["educacion_anios", "riqueza_indice"]
+CTX_CAT = [
+    "educacion_nivel",
+    "riqueza_quintil",
+    "region",
+    "area",
+    "departamento",
+    "agua_fuente",
+    "saneamiento_tipo",
+    "tiene_electricidad",
+    "material_piso",
+    "material_pared",
+    "material_techo",
+    "combustible_cocina",
+]
+
+PERINATAL_CLEAN_NUM = ["peso_nacer_gramos"]
+PERINATAL_CLEAN_CAT = ["lugar_parto", "cesarea", "bajo_peso_nacer"]
+PERINATAL_FULL_NUM = ["controles_prenatales", "peso_nacer_gramos"]
+PERINATAL_FULL_CAT = ["prenatal_medico", "lugar_parto", "cesarea", "bajo_peso_nacer"]
+
+
+class ResBlock(nn.Module):
+    def __init__(self, dim: int, dropout: float = 0.25) -> None:
+        super().__init__()
+        self.block = nn.Sequential(
+            nn.BatchNorm1d(dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.Linear(dim, dim),
+            nn.BatchNorm1d(dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.Linear(dim, dim),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return x + self.block(x)
+
+
+class TabularResNet(nn.Module):
+    def __init__(self, in_dim: int, hidden: int = 96) -> None:
+        super().__init__()
+        self.in_proj = nn.Linear(in_dim, hidden)
+        self.res1 = ResBlock(hidden, dropout=0.25)
+        self.res2 = ResBlock(hidden, dropout=0.25)
+        self.head = nn.Sequential(nn.BatchNorm1d(hidden), nn.SiLU(), nn.Linear(hidden, 1))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        h = self.in_proj(x)
+        h = self.res1(h)
+        h = self.res2(h)
+        return self.head(h).squeeze(-1)
+
+
+class FocalLoss(nn.Module):
+    def __init__(self, alpha: float = 0.75, gamma: float = 2.0) -> None:
+        super().__init__()
+        self.alpha = alpha
+        self.gamma = gamma
+        self.bce = nn.BCEWithLogitsLoss(reduction="none")
+
+    def forward(self, logits: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
+        bce_loss = self.bce(logits, targets)
+        pt = torch.exp(-bce_loss)
+        alpha_t = torch.where(targets == 1, self.alpha, 1.0 - self.alpha)
+        return (alpha_t * ((1.0 - pt) ** self.gamma) * bce_loss).mean()
+
+
+def train_tabular_resnet(X_train: np.ndarray, y_train: np.ndarray, X_eval: np.ndarray, epochs: int = 24) -> np.ndarray:
+    X_tr_t = torch.tensor(X_train, dtype=torch.float32)
+    y_tr_t = torch.tensor(y_train, dtype=torch.float32)
+
+    n_pos = max(int((y_train == 1).sum()), 1)
+    n_neg = max(int((y_train == 0).sum()), 1)
+    w = np.where(y_train == 1, 1.0 / n_pos, 1.0 / n_neg)
+    sampler = WeightedRandomSampler(torch.tensor(w, dtype=torch.double), num_samples=len(y_train), replacement=True)
+    loader = DataLoader(TensorDataset(X_tr_t, y_tr_t), batch_size=256, sampler=sampler)
+
+    model = TabularResNet(X_train.shape[1], hidden=96)
+    opt = torch.optim.AdamW(model.parameters(), lr=1.5e-3, weight_decay=1e-3)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
+    loss_fn = FocalLoss(alpha=0.75, gamma=2.0)
+
+    model.train()
+    for _ in range(epochs):
+        for xb, yb in loader:
+            opt.zero_grad()
+            loss = loss_fn(model(xb), yb)
+            loss.backward()
+            opt.step()
+        sched.step()
+
+    model.eval()
+    with torch.no_grad():
+        return torch.sigmoid(model(torch.tensor(X_eval, dtype=torch.float32))).numpy()
+
+
+def top_k_metrics(y_true: np.ndarray, y_prob: np.ndarray, frac: float = 0.10) -> tuple[float, float]:
+    k = max(int(np.ceil(len(y_true) * frac)), 1)
+    idx = np.argsort(-y_prob)[:k]
+    hits = int(y_true[idx].sum())
+    return hits / max(int(y_true.sum()), 1), hits / k
+
+
+def bootstrap_ci_by_hhid(
+    y_true: np.ndarray, y_prob: np.ndarray, weights: np.ndarray, hhids: np.ndarray, n_boot: int = 1000
+) -> dict[str, list[float]]:
+    rng = np.random.default_rng(SEED)
+    _, inverse = np.unique(hhids, return_inverse=True)
+    groups = [np.where(inverse == i)[0] for i in range(inverse.max() + 1)]
+    n_groups = len(groups)
+
+    aps, aucs, waucs = [], [], []
+    for _ in range(n_boot):
+        sampled = rng.integers(0, n_groups, size=n_groups)
+        idx = np.concatenate([groups[g] for g in sampled])
+        yt = y_true[idx]
+        if yt.sum() == 0 or yt.sum() == len(yt):
+            continue
+        yp = y_prob[idx]
+        aps.append(average_precision_score(yt, yp))
+        aucs.append(roc_auc_score(yt, yp))
+        waucs.append(roc_auc_score(yt, yp, sample_weight=weights[idx]))
+
+    def ci(arr: list[float]) -> list[float]:
+        return [round(float(np.percentile(arr, 2.5)), 4), round(float(np.percentile(arr, 97.5)), 4)]
+
+    return {"ap_ci95": ci(aps), "roc_auc_ci95": ci(aucs), "wroc_auc_ci95": ci(waucs)}
+
+
+def evaluate_predictions(y_true: np.ndarray, y_prob: np.ndarray, weights: np.ndarray, hhids: np.ndarray) -> dict:
+    ap = float(average_precision_score(y_true, y_prob))
+    auc = float(roc_auc_score(y_true, y_prob))
+    wauc = float(roc_auc_score(y_true, y_prob, sample_weight=weights))
+    sens10, prec10 = top_k_metrics(y_true, y_prob, 0.10)
+    cis = bootstrap_ci_by_hhid(y_true, y_prob, weights, hhids, n_boot=1000)
+    return {
+        "ap": round(ap, 4),
+        "roc_auc": round(auc, 4),
+        "wroc_auc": round(wauc, 4),
+        "top10_sens": round(sens10, 4),
+        "top10_prec": round(prec10, 4),
+        **cis,
+    }
+
+
+def prepare_tree_native_frames(
+    df_tr: pd.DataFrame, df_ex: pd.DataFrame, num_cols: list[str], cat_cols: list[str]
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Prepara DataFrames con categóricas nativas (category dtype) para HistGB y XGBoost."""
+    X_tr = df_tr[num_cols + cat_cols].copy()
+    X_ex = df_ex[num_cols + cat_cols].copy()
+    for c in num_cols:
+        med = X_tr[c].median()
+        X_tr[c] = X_tr[c].fillna(med).astype(float)
+        X_ex[c] = X_ex[c].fillna(med).astype(float)
+    for c in cat_cols:
+        tr_s = X_tr[c].fillna(-999).astype(str)
+        ex_s = X_ex[c].fillna(-999).astype(str)
+        cats = pd.Index(sorted(tr_s.unique()))
+        X_tr[c] = pd.Categorical(tr_s, categories=cats)
+        X_ex[c] = pd.Categorical(ex_s, categories=cats)
+    return X_tr, X_ex
+
+
+def run_advanced_experiment(
+    name: str,
+    train_csv: Path,
+    ext_csv: Path,
+    num_cols: list[str],
+    cat_cols: list[str],
+    only_bidx1: bool = False,
+) -> dict:
+    print(f"\n=== Experimento Avanzado: {name} ===")
+    df_tr = pd.read_csv(train_csv)
+    df_ex = pd.read_csv(ext_csv)
+    if only_bidx1:
+        df_tr = df_tr[df_tr["BIDX"] == 1].reset_index(drop=True)
+        df_ex = df_ex[df_ex["BIDX"] == 1].reset_index(drop=True)
+
+    y_tr = df_tr["target"].to_numpy(dtype=int)
+    y_ex = df_ex["target"].to_numpy(dtype=int)
+    w_ex = df_ex["peso_muestral"].to_numpy(dtype=float)
+    h_tr = df_tr["HHID"].astype(str).to_numpy()
+    h_ex = df_ex["HHID"].astype(str).to_numpy()
+    pos_w = float((y_tr == 0).sum() / max((y_tr == 1).sum(), 1))
+
+    # 1) Frames nativos para HistGB y XGBoost (enable_categorical=True)
+    X_tr_nat, X_ex_nat = prepare_tree_native_frames(df_tr, df_ex, num_cols, cat_cols)
+
+    # 2) Matriz ordinal para RandomForest / ExtraTrees
+    pre_ord = ColumnTransformer(
+        [
+            ("num", SimpleImputer(strategy="median"), num_cols),
+            (
+                "cat",
+                Pipeline(
+                    [
+                        ("imp", SimpleImputer(strategy="most_frequent")),
+                        ("ord", OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1)),
+                    ]
+                ),
+                cat_cols,
+            ),
+        ]
+    )
+    X_tr_ord = pre_ord.fit_transform(df_tr[num_cols + cat_cols])
+    X_ex_ord = pre_ord.transform(df_ex[num_cols + cat_cols])
+
+    # 3) Matriz OHE + Escalada para LogisticRegression y TabularResNet
+    pre_ohe = ColumnTransformer(
+        [
+            ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), num_cols),
+            (
+                "cat",
+                Pipeline(
+                    [
+                        ("imp", SimpleImputer(strategy="most_frequent")),
+                        ("ohe", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
+                    ]
+                ),
+                cat_cols,
+            ),
+        ]
+    )
+    X_tr_ohe = pre_ohe.fit_transform(df_tr[num_cols + cat_cols])
+    X_ex_ohe = pre_ohe.transform(df_ex[num_cols + cat_cols])
+
+    cv = StratifiedGroupKFold(n_splits=4)
+    splits = list(cv.split(X_tr_nat, y_tr, groups=h_tr))
+
+    preds: dict[str, np.ndarray] = {}
+    results: dict = {
+        "n_train": int(len(df_tr)),
+        "pos_train": int(y_tr.sum()),
+        "n_ext": int(len(df_ex)),
+        "pos_ext": int(y_ex.sum()),
+        "models": {},
+    }
+
+    # --- XGBoost Tuned (nativo) ---
+    xgb_search = RandomizedSearchCV(
+        XGBClassifier(
+            enable_categorical=True,
+            tree_method="hist",
+            eval_metric="aucpr",
+            scale_pos_weight=pos_w,
+            n_jobs=-1,
+            random_state=SEED,
+        ),
+        param_distributions={
+            "n_estimators": [150, 250, 400],
+            "learning_rate": [0.02, 0.03, 0.05],
+            "max_depth": [2, 3, 4],
+            "min_child_weight": [5, 10, 20],
+            "subsample": [0.7, 0.85, 1.0],
+            "colsample_bytree": [0.7, 0.85, 1.0],
+            "reg_alpha": [0.0, 0.5, 2.0],
+            "reg_lambda": [1.0, 3.0, 10.0],
+        },
+        n_iter=16,
+        scoring="roc_auc",
+        cv=splits,
+        random_state=SEED,
+        n_jobs=1,
+    )
+    xgb_search.fit(X_tr_nat, y_tr)
+    preds["XGBoost_Tuned"] = xgb_search.best_estimator_.predict_proba(X_ex_nat)[:, 1]
+    results["xgb_best_params"] = xgb_search.best_params_
+
+    # --- HistGradientBoosting Tuned (nativo) ---
+    hgb_search = RandomizedSearchCV(
+        HistGradientBoostingClassifier(
+            categorical_features="from_dtype", class_weight="balanced", random_state=SEED
+        ),
+        param_distributions={
+            "max_iter": [150, 250, 350],
+            "learning_rate": [0.02, 0.04, 0.06],
+            "max_depth": [3, 4, 5, None],
+            "min_samples_leaf": [20, 40, 80],
+            "l2_regularization": [0.0, 1.0, 5.0],
+        },
+        n_iter=14,
+        scoring="roc_auc",
+        cv=splits,
+        random_state=SEED,
+        n_jobs=1,
+    )
+    hgb_search.fit(X_tr_nat, y_tr)
+    preds["HistGB_Tuned"] = hgb_search.best_estimator_.predict_proba(X_ex_nat)[:, 1]
+    results["hgb_best_params"] = hgb_search.best_params_
+
+    # --- RandomForest & ExtraTrees Tuned ---
+    rf_search = RandomizedSearchCV(
+        RandomForestClassifier(class_weight="balanced_subsample", n_jobs=-1, random_state=SEED),
+        param_distributions={
+            "n_estimators": [300, 500],
+            "max_depth": [6, 8, 12],
+            "min_samples_leaf": [5, 12, 25],
+            "max_features": ["sqrt", 0.5],
+        },
+        n_iter=8,
+        scoring="roc_auc",
+        cv=splits,
+        random_state=SEED,
+        n_jobs=1,
+    )
+    rf_search.fit(X_tr_ord, y_tr)
+    preds["RandomForest_Tuned"] = rf_search.best_estimator_.predict_proba(X_ex_ord)[:, 1]
+
+    et_search = RandomizedSearchCV(
+        ExtraTreesClassifier(class_weight="balanced_subsample", n_jobs=-1, random_state=SEED),
+        param_distributions={
+            "n_estimators": [300, 500],
+            "max_depth": [6, 10, 14],
+            "min_samples_leaf": [5, 12, 25],
+            "max_features": ["sqrt", 0.5],
+        },
+        n_iter=8,
+        scoring="roc_auc",
+        cv=splits,
+        random_state=SEED,
+        n_jobs=1,
+    )
+    et_search.fit(X_tr_ord, y_tr)
+    preds["ExtraTrees_Tuned"] = et_search.best_estimator_.predict_proba(X_ex_ord)[:, 1]
+
+    # --- LogisticRegression L2 Tuned ---
+    lr_search = RandomizedSearchCV(
+        LogisticRegression(max_iter=1000, class_weight="balanced", random_state=SEED),
+        param_distributions={"C": [0.01, 0.05, 0.1, 0.5, 1.0, 5.0]},
+        n_iter=6,
+        scoring="roc_auc",
+        cv=splits,
+        random_state=SEED,
+        n_jobs=1,
+    )
+    lr_search.fit(X_tr_ohe, y_tr)
+    preds["LogisticRegression_Tuned"] = lr_search.best_estimator_.predict_proba(X_ex_ohe)[:, 1]
+
+    # --- TabularResNet (PyTorch + FocalLoss) ---
+    preds["TabularResNet_Focal"] = train_tabular_resnet(
+        X_tr_ohe.astype(np.float32), y_tr, X_ex_ohe.astype(np.float32), epochs=24
+    )
+
+    # --- Rank-Ensemble (combina XGBoost + HistGB + RF + ExtraTrees + LR) ---
+    ensemble_keys = ["XGBoost_Tuned", "HistGB_Tuned", "RandomForest_Tuned", "ExtraTrees_Tuned", "LogisticRegression_Tuned"]
+    rank_matrix = np.vstack([rankdata(preds[k]) / len(y_ex) for k in ensemble_keys])
+    preds["RankEnsemble_5Models"] = rank_matrix.mean(axis=0)
+
+    for mname, p_ex in preds.items():
+        metrics = evaluate_predictions(y_ex, p_ex, w_ex, h_ex)
+        results["models"][mname] = metrics
+        print(
+            f"  {mname:25s} | Ext AP={metrics['ap']:.4f} | ROC-AUC={metrics['roc_auc']:.4f} "
+            f"{metrics['roc_auc_ci95']} | wROC-AUC={metrics['wroc_auc']:.4f} | Top10%={metrics['top10_sens']:.3f}"
+        )
+
+    return results
+
+
+def main() -> None:
+    out: dict = {}
+    out["E2_U5M_2022_2024_2025"] = run_advanced_experiment(
+        "E2 (U5M 2022-2024 -> 2025 | 8 predictores al nacer)",
+        DATA_DIR / "e2_train_2022_2024.csv",
+        DATA_DIR / "e2_ext_2025.csv",
+        BASE_NUM,
+        BASE_CAT,
+    )
+    out["E3a_Infantil_REC41_2024_2025"] = run_advanced_experiment(
+        "E3a (Infantil <12m 2024 -> 2025 | REC41 sin M14/M2A)",
+        DATA_DIR / "e3_train_2024.csv",
+        DATA_DIR / "e3_ext_2025.csv",
+        BASE_NUM + CTX_NUM + PERINATAL_CLEAN_NUM,
+        BASE_CAT + CTX_CAT + PERINATAL_CLEAN_CAT,
+    )
+    out["E3b_Infantil_BIDX1_2024_2025"] = run_advanced_experiment(
+        "E3b (Infantil <12m 2024 -> 2025 | Solo BIDX==1 con M14/M2A)",
+        DATA_DIR / "e3_train_2024.csv",
+        DATA_DIR / "e3_ext_2025.csv",
+        BASE_NUM + CTX_NUM + PERINATAL_FULL_NUM,
+        BASE_CAT + CTX_CAT + PERINATAL_FULL_CAT,
+        only_bidx1=True,
+    )
+
+    out_path = RES_DIR / "resultados_avanzados_v5.json"
+    out_path.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"\nGuardado en: {out_path}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,1120 @@
+{
+  "E1_base_nacer_2024_2025": {
+    "n_train": 23191,
+    "pos_train": 491,
+    "n_ext": 21011,
+    "pos_ext": 388,
+    "models": {
+      "LogisticRegression": {
+        "ap": 0.0372,
+        "roc_auc": 0.5937,
+        "wroc_auc": 0.643,
+        "top10_sens": 0.1959,
+        "top10_prec": 0.0362,
+        "cal_slope": 0.8741,
+        "decil1_obs": 0.0162,
+        "decil10_obs": 0.0362,
+        "ap_ci95": [
+          0.0263,
+          0.0522
+        ],
+        "roc_auc_ci95": [
+          0.56,
+          0.6269
+        ],
+        "wroc_auc_ci95": [
+          0.558,
+          0.7114
+        ],
+        "cv_ap_mean": 0.0434
+      },
+      "RandomForest": {
+        "ap": 0.0282,
+        "roc_auc": 0.5715,
+        "wroc_auc": 0.5636,
+        "top10_sens": 0.1778,
+        "top10_prec": 0.0328,
+        "cal_slope": 0.6584,
+        "decil1_obs": 0.0162,
+        "decil10_obs": 0.0328,
+        "ap_ci95": [
+          0.0226,
+          0.0397
+        ],
+        "roc_auc_ci95": [
+          0.5396,
+          0.5999
+        ],
+        "wroc_auc_ci95": [
+          0.491,
+          0.641
+        ],
+        "cv_ap_mean": 0.0371
+      },
+      "HistGradientBoosting": {
+        "ap": 0.025,
+        "roc_auc": 0.5799,
+        "wroc_auc": 0.5944,
+        "top10_sens": 0.1907,
+        "top10_prec": 0.0352,
+        "cal_slope": 0.857,
+        "decil1_obs": 0.0159,
+        "decil10_obs": 0.0344,
+        "ap_ci95": [
+          0.0214,
+          0.0298
+        ],
+        "roc_auc_ci95": [
+          0.5495,
+          0.6078
+        ],
+        "wroc_auc_ci95": [
+          0.5368,
+          0.6544
+        ],
+        "cv_ap_mean": 0.0295
+      },
+      "XGBoost": {
+        "ap": 0.0274,
+        "roc_auc": 0.5779,
+        "wroc_auc": 0.6344,
+        "top10_sens": 0.1778,
+        "top10_prec": 0.0328,
+        "cal_slope": 0.4479,
+        "decil1_obs": 0.0166,
+        "decil10_obs": 0.0327,
+        "ap_ci95": [
+          0.0227,
+          0.0357
+        ],
+        "roc_auc_ci95": [
+          0.5469,
+          0.6077
+        ],
+        "wroc_auc_ci95": [
+          0.5734,
+          0.6921
+        ],
+        "cv_ap_mean": 0.0304
+      },
+      "MLP": {
+        "ap": 0.0298,
+        "roc_auc": 0.5734,
+        "wroc_auc": 0.5877,
+        "top10_sens": 0.2036,
+        "top10_prec": 0.0376,
+        "cal_slope": 0.5122,
+        "decil1_obs": 0.0152,
+        "decil10_obs": 0.0376,
+        "ap_ci95": [
+          0.0237,
+          0.0393
+        ],
+        "roc_auc_ci95": [
+          0.539,
+          0.6036
+        ],
+        "wroc_auc_ci95": [
+          0.5209,
+          0.6516
+        ]
+      },
+      "CNN1D": {
+        "ap": 0.0281,
+        "roc_auc": 0.5829,
+        "wroc_auc": 0.5914,
+        "top10_sens": 0.1778,
+        "top10_prec": 0.0328,
+        "cal_slope": 1.0764,
+        "decil1_obs": 0.0114,
+        "decil10_obs": 0.0328,
+        "ap_ci95": [
+          0.0225,
+          0.0359
+        ],
+        "roc_auc_ci95": [
+          0.5519,
+          0.6125
+        ],
+        "wroc_auc_ci95": [
+          0.5281,
+          0.6508
+        ]
+      }
+    },
+    "top_features_permutation": {
+      "model": "HistGradientBoosting",
+      "features": [
+        {
+          "feature": "edad_materna_al_nacer_meses",
+          "roc_auc_drop": 0.0447
+        },
+        {
+          "feature": "intervalo_previo_meses",
+          "roc_auc_drop": 0.02773
+        },
+        {
+          "feature": "sexo",
+          "roc_auc_drop": 0.02027
+        },
+        {
+          "feature": "lengua_materna",
+          "roc_auc_drop": 0.00902
+        },
+        {
+          "feature": "parto_multiple",
+          "roc_auc_drop": 0.00694
+        },
+        {
+          "feature": "orden_nacimiento",
+          "roc_auc_drop": 0.00356
+        },
+        {
+          "feature": "es_primer_hijo",
+          "roc_auc_drop": 0.0
+        },
+        {
+          "feature": "hermanos_fallecidos_previos",
+          "roc_auc_drop": -0.00223
+        }
+      ]
+    }
+  },
+  "E1_completo_hogar_2024_2025": {
+    "n_train": 23191,
+    "pos_train": 491,
+    "n_ext": 21011,
+    "pos_ext": 388,
+    "models": {
+      "LogisticRegression": {
+        "ap": 0.0308,
+        "roc_auc": 0.5815,
+        "wroc_auc": 0.6133,
+        "top10_sens": 0.183,
+        "top10_prec": 0.0338,
+        "cal_slope": 0.519,
+        "decil1_obs": 0.0128,
+        "decil10_obs": 0.0338,
+        "ap_ci95": [
+          0.0241,
+          0.041
+        ],
+        "roc_auc_ci95": [
+          0.5486,
+          0.6125
+        ],
+        "wroc_auc_ci95": [
+          0.5317,
+          0.6907
+        ],
+        "cv_ap_mean": 0.0329
+      },
+      "RandomForest": {
+        "ap": 0.0281,
+        "roc_auc": 0.5667,
+        "wroc_auc": 0.6,
+        "top10_sens": 0.1649,
+        "top10_prec": 0.0304,
+        "cal_slope": 0.7601,
+        "decil1_obs": 0.0138,
+        "decil10_obs": 0.0305,
+        "ap_ci95": [
+          0.0217,
+          0.0435
+        ],
+        "roc_auc_ci95": [
+          0.535,
+          0.5963
+        ],
+        "wroc_auc_ci95": [
+          0.5207,
+          0.6793
+        ],
+        "cv_ap_mean": 0.0288
+      },
+      "HistGradientBoosting": {
+        "ap": 0.0304,
+        "roc_auc": 0.5708,
+        "wroc_auc": 0.586,
+        "top10_sens": 0.1881,
+        "top10_prec": 0.0347,
+        "cal_slope": 0.6005,
+        "decil1_obs": 0.0138,
+        "decil10_obs": 0.0347,
+        "ap_ci95": [
+          0.0224,
+          0.0436
+        ],
+        "roc_auc_ci95": [
+          0.5377,
+          0.6008
+        ],
+        "wroc_auc_ci95": [
+          0.514,
+          0.6608
+        ],
+        "cv_ap_mean": 0.0284
+      },
+      "XGBoost": {
+        "ap": 0.0285,
+        "roc_auc": 0.5791,
+        "wroc_auc": 0.6138,
+        "top10_sens": 0.1778,
+        "top10_prec": 0.0328,
+        "cal_slope": 0.4501,
+        "decil1_obs": 0.0124,
+        "decil10_obs": 0.0328,
+        "ap_ci95": [
+          0.0225,
+          0.0375
+        ],
+        "roc_auc_ci95": [
+          0.5473,
+          0.6072
+        ],
+        "wroc_auc_ci95": [
+          0.5452,
+          0.6769
+        ],
+        "cv_ap_mean": 0.0305
+      },
+      "MLP": {
+        "ap": 0.0214,
+        "roc_auc": 0.5258,
+        "wroc_auc": 0.4854,
+        "top10_sens": 0.1263,
+        "top10_prec": 0.0233,
+        "cal_slope": 0.0232,
+        "decil1_obs": 0.0143,
+        "decil10_obs": 0.0233,
+        "ap_ci95": [
+          0.0182,
+          0.0257
+        ],
+        "roc_auc_ci95": [
+          0.4967,
+          0.5556
+        ],
+        "wroc_auc_ci95": [
+          0.4281,
+          0.5423
+        ]
+      },
+      "CNN1D": {
+        "ap": 0.0269,
+        "roc_auc": 0.5699,
+        "wroc_auc": 0.5955,
+        "top10_sens": 0.183,
+        "top10_prec": 0.0338,
+        "cal_slope": 1.0855,
+        "decil1_obs": 0.0138,
+        "decil10_obs": 0.0338,
+        "ap_ci95": [
+          0.0222,
+          0.0342
+        ],
+        "roc_auc_ci95": [
+          0.5386,
+          0.601
+        ],
+        "wroc_auc_ci95": [
+          0.5305,
+          0.659
+        ]
+      }
+    },
+    "top_features_permutation": {
+      "model": "XGBoost",
+      "features": [
+        {
+          "feature": "riqueza_indice",
+          "roc_auc_drop": 0.03864
+        },
+        {
+          "feature": "intervalo_previo_meses",
+          "roc_auc_drop": 0.01726
+        },
+        {
+          "feature": "parto_multiple",
+          "roc_auc_drop": 0.0162
+        },
+        {
+          "feature": "edad_materna_al_nacer_meses",
+          "roc_auc_drop": 0.01104
+        },
+        {
+          "feature": "region",
+          "roc_auc_drop": 0.00684
+        },
+        {
+          "feature": "material_pared",
+          "roc_auc_drop": 0.00659
+        },
+        {
+          "feature": "area",
+          "roc_auc_drop": 0.0055
+        },
+        {
+          "feature": "sexo",
+          "roc_auc_drop": 0.00458
+        },
+        {
+          "feature": "saneamiento_tipo",
+          "roc_auc_drop": 0.00239
+        },
+        {
+          "feature": "hermanos_fallecidos_previos",
+          "roc_auc_drop": 0.002
+        }
+      ]
+    }
+  },
+  "E2_base_nacer_2022_2024_2025": {
+    "n_train": 70832,
+    "pos_train": 1576,
+    "n_ext": 20702,
+    "pos_ext": 384,
+    "models": {
+      "LogisticRegression": {
+        "ap": 0.0397,
+        "roc_auc": 0.5959,
+        "wroc_auc": 0.6425,
+        "top10_sens": 0.2057,
+        "top10_prec": 0.0381,
+        "cal_slope": 1.0007,
+        "decil1_obs": 0.0145,
+        "decil10_obs": 0.0381,
+        "ap_ci95": [
+          0.0288,
+          0.056
+        ],
+        "roc_auc_ci95": [
+          0.5661,
+          0.6274
+        ],
+        "wroc_auc_ci95": [
+          0.5655,
+          0.7106
+        ],
+        "cv_ap_mean": 0.0433
+      },
+      "RandomForest": {
+        "ap": 0.0339,
+        "roc_auc": 0.5687,
+        "wroc_auc": 0.5933,
+        "top10_sens": 0.2031,
+        "top10_prec": 0.0377,
+        "cal_slope": 0.9475,
+        "decil1_obs": 0.013,
+        "decil10_obs": 0.0377,
+        "ap_ci95": [
+          0.0255,
+          0.0486
+        ],
+        "roc_auc_ci95": [
+          0.5367,
+          0.5989
+        ],
+        "wroc_auc_ci95": [
+          0.5345,
+          0.6531
+        ],
+        "cv_ap_mean": 0.0428
+      },
+      "HistGradientBoosting": {
+        "ap": 0.0337,
+        "roc_auc": 0.5948,
+        "wroc_auc": 0.6285,
+        "top10_sens": 0.2083,
+        "top10_prec": 0.0386,
+        "cal_slope": 1.0511,
+        "decil1_obs": 0.0117,
+        "decil10_obs": 0.0388,
+        "ap_ci95": [
+          0.0265,
+          0.0476
+        ],
+        "roc_auc_ci95": [
+          0.5634,
+          0.6286
+        ],
+        "wroc_auc_ci95": [
+          0.5705,
+          0.6832
+        ],
+        "cv_ap_mean": 0.0418
+      },
+      "XGBoost": {
+        "ap": 0.0361,
+        "roc_auc": 0.5918,
+        "wroc_auc": 0.6563,
+        "top10_sens": 0.224,
+        "top10_prec": 0.0415,
+        "cal_slope": 0.8467,
+        "decil1_obs": 0.0159,
+        "decil10_obs": 0.0416,
+        "ap_ci95": [
+          0.0281,
+          0.051
+        ],
+        "roc_auc_ci95": [
+          0.5601,
+          0.6239
+        ],
+        "wroc_auc_ci95": [
+          0.6007,
+          0.7094
+        ],
+        "cv_ap_mean": 0.0447
+      },
+      "MLP": {
+        "ap": 0.0394,
+        "roc_auc": 0.6032,
+        "wroc_auc": 0.6507,
+        "top10_sens": 0.2266,
+        "top10_prec": 0.042,
+        "cal_slope": 0.7816,
+        "decil1_obs": 0.0111,
+        "decil10_obs": 0.042,
+        "ap_ci95": [
+          0.0291,
+          0.0578
+        ],
+        "roc_auc_ci95": [
+          0.5701,
+          0.6348
+        ],
+        "wroc_auc_ci95": [
+          0.5909,
+          0.7001
+        ]
+      },
+      "CNN1D": {
+        "ap": 0.0316,
+        "roc_auc": 0.6022,
+        "wroc_auc": 0.6254,
+        "top10_sens": 0.2031,
+        "top10_prec": 0.0377,
+        "cal_slope": 1.2145,
+        "decil1_obs": 0.0101,
+        "decil10_obs": 0.0367,
+        "ap_ci95": [
+          0.0255,
+          0.0415
+        ],
+        "roc_auc_ci95": [
+          0.5721,
+          0.6322
+        ],
+        "wroc_auc_ci95": [
+          0.5585,
+          0.6883
+        ]
+      }
+    },
+    "top_features_permutation": {
+      "model": "HistGradientBoosting",
+      "features": [
+        {
+          "feature": "intervalo_previo_meses",
+          "roc_auc_drop": 0.03332
+        },
+        {
+          "feature": "edad_materna_al_nacer_meses",
+          "roc_auc_drop": 0.02985
+        },
+        {
+          "feature": "parto_multiple",
+          "roc_auc_drop": 0.01307
+        },
+        {
+          "feature": "sexo",
+          "roc_auc_drop": 0.01131
+        },
+        {
+          "feature": "lengua_materna",
+          "roc_auc_drop": 0.00469
+        },
+        {
+          "feature": "hermanos_fallecidos_previos",
+          "roc_auc_drop": 0.00466
+        },
+        {
+          "feature": "orden_nacimiento",
+          "roc_auc_drop": 0.00332
+        },
+        {
+          "feature": "es_primer_hijo",
+          "roc_auc_drop": -0.00057
+        }
+      ]
+    }
+  },
+  "E2_completo_hogar_2022_2024_2025": {
+    "n_train": 70832,
+    "pos_train": 1576,
+    "n_ext": 20702,
+    "pos_ext": 384,
+    "models": {
+      "LogisticRegression": {
+        "ap": 0.037,
+        "roc_auc": 0.5926,
+        "wroc_auc": 0.6322,
+        "top10_sens": 0.2083,
+        "top10_prec": 0.0386,
+        "cal_slope": 0.7862,
+        "decil1_obs": 0.0135,
+        "decil10_obs": 0.0386,
+        "ap_ci95": [
+          0.0271,
+          0.0507
+        ],
+        "roc_auc_ci95": [
+          0.5602,
+          0.6239
+        ],
+        "wroc_auc_ci95": [
+          0.5542,
+          0.7102
+        ],
+        "cv_ap_mean": 0.0432
+      },
+      "RandomForest": {
+        "ap": 0.033,
+        "roc_auc": 0.5767,
+        "wroc_auc": 0.6053,
+        "top10_sens": 0.1771,
+        "top10_prec": 0.0328,
+        "cal_slope": 1.1729,
+        "decil1_obs": 0.0097,
+        "decil10_obs": 0.0328,
+        "ap_ci95": [
+          0.0249,
+          0.0473
+        ],
+        "roc_auc_ci95": [
+          0.5447,
+          0.607
+        ],
+        "wroc_auc_ci95": [
+          0.5312,
+          0.6757
+        ],
+        "cv_ap_mean": 0.0386
+      },
+      "HistGradientBoosting": {
+        "ap": 0.0328,
+        "roc_auc": 0.5731,
+        "wroc_auc": 0.5905,
+        "top10_sens": 0.2031,
+        "top10_prec": 0.0377,
+        "cal_slope": 0.8947,
+        "decil1_obs": 0.0159,
+        "decil10_obs": 0.0377,
+        "ap_ci95": [
+          0.0252,
+          0.0468
+        ],
+        "roc_auc_ci95": [
+          0.5406,
+          0.6047
+        ],
+        "wroc_auc_ci95": [
+          0.516,
+          0.6643
+        ],
+        "cv_ap_mean": 0.0411
+      },
+      "XGBoost": {
+        "ap": 0.0317,
+        "roc_auc": 0.5975,
+        "wroc_auc": 0.6228,
+        "top10_sens": 0.1979,
+        "top10_prec": 0.0367,
+        "cal_slope": 0.7036,
+        "decil1_obs": 0.0087,
+        "decil10_obs": 0.0367,
+        "ap_ci95": [
+          0.0256,
+          0.0434
+        ],
+        "roc_auc_ci95": [
+          0.566,
+          0.6281
+        ],
+        "wroc_auc_ci95": [
+          0.5499,
+          0.6935
+        ],
+        "cv_ap_mean": 0.0414
+      },
+      "MLP": {
+        "ap": 0.0234,
+        "roc_auc": 0.5362,
+        "wroc_auc": 0.5236,
+        "top10_sens": 0.1432,
+        "top10_prec": 0.0266,
+        "cal_slope": 0.06,
+        "decil1_obs": 0.0116,
+        "decil10_obs": 0.0266,
+        "ap_ci95": [
+          0.0197,
+          0.03
+        ],
+        "roc_auc_ci95": [
+          0.5057,
+          0.5678
+        ],
+        "wroc_auc_ci95": [
+          0.4771,
+          0.5693
+        ]
+      },
+      "CNN1D": {
+        "ap": 0.026,
+        "roc_auc": 0.5635,
+        "wroc_auc": 0.5796,
+        "top10_sens": 0.1615,
+        "top10_prec": 0.0299,
+        "cal_slope": 0.9309,
+        "decil1_obs": 0.0174,
+        "decil10_obs": 0.0299,
+        "ap_ci95": [
+          0.0215,
+          0.033
+        ],
+        "roc_auc_ci95": [
+          0.5315,
+          0.5944
+        ],
+        "wroc_auc_ci95": [
+          0.503,
+          0.6605
+        ]
+      }
+    },
+    "top_features_permutation": {
+      "model": "XGBoost",
+      "features": [
+        {
+          "feature": "intervalo_previo_meses",
+          "roc_auc_drop": 0.03228
+        },
+        {
+          "feature": "edad_materna_al_nacer_meses",
+          "roc_auc_drop": 0.02404
+        },
+        {
+          "feature": "parto_multiple",
+          "roc_auc_drop": 0.01835
+        },
+        {
+          "feature": "region",
+          "roc_auc_drop": 0.01202
+        },
+        {
+          "feature": "riqueza_indice",
+          "roc_auc_drop": 0.00621
+        },
+        {
+          "feature": "hermanos_fallecidos_previos",
+          "roc_auc_drop": 0.00549
+        },
+        {
+          "feature": "sexo",
+          "roc_auc_drop": 0.00428
+        },
+        {
+          "feature": "material_techo",
+          "roc_auc_drop": 0.00311
+        },
+        {
+          "feature": "material_piso",
+          "roc_auc_drop": 0.00267
+        },
+        {
+          "feature": "riqueza_quintil",
+          "roc_auc_drop": 0.00178
+        }
+      ]
+    }
+  },
+  "E3_perinatal_sin_m14_2024_2025": {
+    "n_train": 16161,
+    "pos_train": 132,
+    "n_ext": 15202,
+    "pos_ext": 107,
+    "models": {
+      "LogisticRegression": {
+        "ap": 0.0267,
+        "roc_auc": 0.6927,
+        "wroc_auc": 0.7646,
+        "top10_sens": 0.3645,
+        "top10_prec": 0.0256,
+        "cal_slope": 0.3731,
+        "decil1_obs": 0.0046,
+        "decil10_obs": 0.0256,
+        "ap_ci95": [
+          0.0171,
+          0.0489
+        ],
+        "roc_auc_ci95": [
+          0.6333,
+          0.7511
+        ],
+        "wroc_auc_ci95": [
+          0.689,
+          0.8277
+        ],
+        "cv_ap_mean": 0.0341
+      },
+      "RandomForest": {
+        "ap": 0.0261,
+        "roc_auc": 0.7589,
+        "wroc_auc": 0.8126,
+        "top10_sens": 0.4019,
+        "top10_prec": 0.0283,
+        "cal_slope": 1.2151,
+        "decil1_obs": 0.0013,
+        "decil10_obs": 0.0283,
+        "ap_ci95": [
+          0.0185,
+          0.0392
+        ],
+        "roc_auc_ci95": [
+          0.7104,
+          0.8031
+        ],
+        "wroc_auc_ci95": [
+          0.7464,
+          0.8665
+        ],
+        "cv_ap_mean": 0.0408
+      },
+      "HistGradientBoosting": {
+        "ap": 0.0398,
+        "roc_auc": 0.7006,
+        "wroc_auc": 0.6148,
+        "top10_sens": 0.3458,
+        "top10_prec": 0.0243,
+        "cal_slope": 1.2859,
+        "decil1_obs": 0.0098,
+        "decil10_obs": 0.0243,
+        "ap_ci95": [
+          0.0238,
+          0.0687
+        ],
+        "roc_auc_ci95": [
+          0.6344,
+          0.7651
+        ],
+        "wroc_auc_ci95": [
+          0.4267,
+          0.7877
+        ],
+        "cv_ap_mean": 0.0654
+      },
+      "XGBoost": {
+        "ap": 0.0434,
+        "roc_auc": 0.785,
+        "wroc_auc": 0.7989,
+        "top10_sens": 0.4206,
+        "top10_prec": 0.0296,
+        "cal_slope": 0.7121,
+        "decil1_obs": 0.0013,
+        "decil10_obs": 0.0296,
+        "ap_ci95": [
+          0.028,
+          0.0678
+        ],
+        "roc_auc_ci95": [
+          0.7397,
+          0.8253
+        ],
+        "wroc_auc_ci95": [
+          0.7339,
+          0.8539
+        ],
+        "cv_ap_mean": 0.0546
+      },
+      "MLP": {
+        "ap": 0.0167,
+        "roc_auc": 0.6563,
+        "wroc_auc": 0.7638,
+        "top10_sens": 0.3271,
+        "top10_prec": 0.023,
+        "cal_slope": 0.1589,
+        "decil1_obs": 0.0043,
+        "decil10_obs": 0.023,
+        "ap_ci95": [
+          0.0119,
+          0.0242
+        ],
+        "roc_auc_ci95": [
+          0.5943,
+          0.7188
+        ],
+        "wroc_auc_ci95": [
+          0.65,
+          0.849
+        ]
+      },
+      "CNN1D": {
+        "ap": 0.0484,
+        "roc_auc": 0.7614,
+        "wroc_auc": 0.8169,
+        "top10_sens": 0.4579,
+        "top10_prec": 0.0322,
+        "cal_slope": 1.0733,
+        "decil1_obs": 0.0033,
+        "decil10_obs": 0.0322,
+        "ap_ci95": [
+          0.0298,
+          0.0859
+        ],
+        "roc_auc_ci95": [
+          0.7048,
+          0.8134
+        ],
+        "wroc_auc_ci95": [
+          0.7062,
+          0.9007
+        ]
+      }
+    },
+    "top_features_permutation": {
+      "model": "XGBoost",
+      "features": [
+        {
+          "feature": "peso_nacer_gramos",
+          "roc_auc_drop": 0.18472
+        },
+        {
+          "feature": "intervalo_previo_meses",
+          "roc_auc_drop": 0.02009
+        },
+        {
+          "feature": "lugar_parto",
+          "roc_auc_drop": 0.01247
+        },
+        {
+          "feature": "educacion_anios",
+          "roc_auc_drop": 0.00664
+        },
+        {
+          "feature": "edad_materna_al_nacer_meses",
+          "roc_auc_drop": 0.00581
+        },
+        {
+          "feature": "material_pared",
+          "roc_auc_drop": 0.00393
+        },
+        {
+          "feature": "saneamiento_tipo",
+          "roc_auc_drop": 0.00377
+        },
+        {
+          "feature": "agua_fuente",
+          "roc_auc_drop": 0.00186
+        },
+        {
+          "feature": "orden_nacimiento",
+          "roc_auc_drop": 0.00079
+        },
+        {
+          "feature": "material_piso",
+          "roc_auc_drop": 0.00078
+        }
+      ]
+    }
+  },
+  "E3_perinatal_bidx1_2024_2025": {
+    "n_train": 14050,
+    "pos_train": 54,
+    "n_ext": 13356,
+    "pos_ext": 45,
+    "models": {
+      "LogisticRegression": {
+        "ap": 0.0137,
+        "roc_auc": 0.6973,
+        "wroc_auc": 0.7119,
+        "top10_sens": 0.4,
+        "top10_prec": 0.0135,
+        "cal_slope": 0.2051,
+        "decil1_obs": 0.0007,
+        "decil10_obs": 0.0135,
+        "ap_ci95": [
+          0.0076,
+          0.0288
+        ],
+        "roc_auc_ci95": [
+          0.6157,
+          0.7779
+        ],
+        "wroc_auc_ci95": [
+          0.6192,
+          0.8056
+        ],
+        "cv_ap_mean": 0.0156
+      },
+      "RandomForest": {
+        "ap": 0.0153,
+        "roc_auc": 0.8325,
+        "wroc_auc": 0.8506,
+        "top10_sens": 0.4667,
+        "top10_prec": 0.0157,
+        "cal_slope": 1.2087,
+        "decil1_obs": 0.0,
+        "decil10_obs": 0.0157,
+        "ap_ci95": [
+          0.0098,
+          0.0258
+        ],
+        "roc_auc_ci95": [
+          0.7848,
+          0.8767
+        ],
+        "wroc_auc_ci95": [
+          0.806,
+          0.8912
+        ],
+        "cv_ap_mean": 0.0178
+      },
+      "HistGradientBoosting": {
+        "ap": 0.0142,
+        "roc_auc": 0.7977,
+        "wroc_auc": 0.7914,
+        "top10_sens": 0.3556,
+        "top10_prec": 0.012,
+        "cal_slope": 0.8994,
+        "decil1_obs": 0.0007,
+        "decil10_obs": 0.012,
+        "ap_ci95": [
+          0.0085,
+          0.0267
+        ],
+        "roc_auc_ci95": [
+          0.7379,
+          0.8515
+        ],
+        "wroc_auc_ci95": [
+          0.7199,
+          0.872
+        ],
+        "cv_ap_mean": 0.0123
+      },
+      "XGBoost": {
+        "ap": 0.0256,
+        "roc_auc": 0.8184,
+        "wroc_auc": 0.8561,
+        "top10_sens": 0.4222,
+        "top10_prec": 0.0142,
+        "cal_slope": 0.6157,
+        "decil1_obs": 0.0,
+        "decil10_obs": 0.0142,
+        "ap_ci95": [
+          0.0125,
+          0.0669
+        ],
+        "roc_auc_ci95": [
+          0.7585,
+          0.8659
+        ],
+        "wroc_auc_ci95": [
+          0.8084,
+          0.8887
+        ],
+        "cv_ap_mean": 0.0312
+      },
+      "MLP": {
+        "ap": 0.0083,
+        "roc_auc": 0.6349,
+        "wroc_auc": 0.5547,
+        "top10_sens": 0.3333,
+        "top10_prec": 0.0112,
+        "cal_slope": 0.2369,
+        "decil1_obs": 0.0037,
+        "decil10_obs": 0.0112,
+        "ap_ci95": [
+          0.0048,
+          0.0149
+        ],
+        "roc_auc_ci95": [
+          0.5417,
+          0.7321
+        ],
+        "wroc_auc_ci95": [
+          0.3879,
+          0.753
+        ]
+      },
+      "CNN1D": {
+        "ap": 0.0245,
+        "roc_auc": 0.7815,
+        "wroc_auc": 0.8237,
+        "top10_sens": 0.5333,
+        "top10_prec": 0.018,
+        "cal_slope": 0.9693,
+        "decil1_obs": 0.0007,
+        "decil10_obs": 0.018,
+        "ap_ci95": [
+          0.0128,
+          0.0564
+        ],
+        "roc_auc_ci95": [
+          0.6988,
+          0.8556
+        ],
+        "wroc_auc_ci95": [
+          0.7194,
+          0.9033
+        ]
+      }
+    },
+    "top_features_permutation": {
+      "model": "RandomForest",
+      "features": [
+        {
+          "feature": "peso_nacer_gramos",
+          "roc_auc_drop": 0.03185
+        },
+        {
+          "feature": "controles_prenatales",
+          "roc_auc_drop": 0.02475
+        },
+        {
+          "feature": "intervalo_previo_meses",
+          "roc_auc_drop": 0.01863
+        },
+        {
+          "feature": "lugar_parto",
+          "roc_auc_drop": 0.01812
+        },
+        {
+          "feature": "parto_multiple",
+          "roc_auc_drop": 0.01128
+        },
+        {
+          "feature": "material_techo",
+          "roc_auc_drop": 0.01078
+        },
+        {
+          "feature": "es_primer_hijo",
+          "roc_auc_drop": 0.00774
+        },
+        {
+          "feature": "agua_fuente",
+          "roc_auc_drop": 0.00532
+        },
+        {
+          "feature": "region",
+          "roc_auc_drop": 0.00408
+        },
+        {
+          "feature": "saneamiento_tipo",
+          "roc_auc_drop": 0.00349
+        }
+      ]
+    }
+  }
+}

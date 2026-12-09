@@ -5,6 +5,7 @@ AGENTS.md
 *.zip
 *.rar
 Project/Data/
+database/
 *.csv
 
 # Artefactos temporales, cachés y logs de entrenamiento
